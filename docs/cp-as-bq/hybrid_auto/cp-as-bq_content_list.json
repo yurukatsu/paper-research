@@ -1,0 +1,4127 @@
+[
+    {
+        "type": "text",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "text_level": 1,
+        "bbox": [
+            251,
+            109,
+            722,
+            132
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Jake C. Snell 1 Thomas L. Griffiths 1 2 ",
+        "bbox": [
+            349,
+            176,
+            620,
+            191
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Abstract ",
+        "text_level": 1,
+        "bbox": [
+            241,
+            219,
+            318,
+            234
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "As machine learning-based prediction systems are increasingly used in high-stakes situations, it is important to understand how such predictive models will perform upon deployment. Distributionfree uncertainty quantification techniques such as conformal prediction provide guarantees about the loss black-box models will incur even when the details of the models are hidden. However, such methods are based on frequentist probability, which unduly limits their applicability. We revisit the central aspects of conformal prediction from a Bayesian perspective and thereby illuminate the shortcomings of frequentist guarantees. We propose a practical alternative based on Bayesian quadrature that provides interpretable guarantees and offers a richer representation of the likely range of losses to be observed at test time. ",
+        "bbox": [
+            117,
+            243,
+            444,
+            500
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "1. Introduction ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            531,
+            217,
+            546
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Machine learning systems based on deep learning are increasingly used in high-stakes settings, such as medical diagnosis or financial applications. These settings impose unique constraints on the performance of these systems: we want them to produce good outcomes in the aggregate, but also do so fairly and with a guarantee of a low probability of harm. However, predictive models based on deep learning can be difficult to interpret, and commercial models increasingly tend to offer little information about the techniques used in training. This creates a new challenge: How can we flexibly and reliably quantify the suitability of a model for deployment without making too many assumptions about how the model was trained or in which settings it will be used? ",
+        "bbox": [
+            84,
+            556,
+            475,
+            767
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Recent research on quantifying uncertainty has employed methods based on conformal prediction (Vovk et al., 2005), ",
+        "bbox": [
+            84,
+            776,
+            475,
+            806
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "1Department of Computer Science, Princeton University 2Department of Psychology, Princeton University. Correspondence to: Jake C. Snell <jsnell@princeton.edu>. ",
+        "bbox": [
+            84,
+            815,
+            473,
+            854
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Proceedings of the 42 nd International Conference on Machine Learning, Vancouver, Canada. PMLR 267, 2025. Copyright 2025 by the author(s). ",
+        "bbox": [
+            84,
+            864,
+            473,
+            905
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "which aim to provide guarantees for model performance in a distribution-free way. However, these techniques are based on ideas from frequentist statistics, making it difficult to incorporate prior knowledge that might be available about specific models. For example, in a particular setting we might have access to some information about the distribution of the data that is likely to be encountered, and can construct tighter guarantees on the performance of models by making use of this information. Moreover, they focus on controlling the expected loss averaged over many unobserved datasets rather than focusing on the actual set of observations. ",
+        "bbox": [
+            495,
+            220,
+            885,
+            387
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "In this paper, we show how methods for guaranteeing model performance can be understood and extended by viewing them from a Bayesian perspective. We develop a framework in which we explicitly model uncertainty in the quantile values associated with particular observations, providing a nonparametric tool for characterizing possible distributions where the model might be deployed that is appropriately constrained by observed data. This framework allows us to draw upon methods from the fields of statistical prediction analysis (Aitchison & Dunsmore, 1975) and probabilistic numerics (Cockayne et al., 2019; Hennig et al., 2022) to develop guarantees that are interpretable and make adaptive use of available information. ",
+        "bbox": [
+            495,
+            393,
+            885,
+            589
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "We show that two popular uncertainty quantification methods, split conformal prediction (Vovk et al., 2005; Papadopoulos et al., 2002) and conformal risk control (Angelopoulos et al., 2024), can both be recovered as special cases of our framework. Our approach gives a more complete characterization of the performance of these approaches, as we are able to determine the full distribution of possible outcomes rather than a single point estimate. Since our approach is grounded in Bayesian probability, we can easily incorporate knowledge relevant to evaluating the performance of these models when it is present, such as monotonicity or distributional assumptions, while defaulting to existing methods when absent. Our results show that Bayesian probability, while it is often discarded due to the apparent need to specify prior distributions, is actually well-suited for distribution-free uncertainty quantification. ",
+        "bbox": [
+            495,
+            597,
+            888,
+            840
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "page_number",
+        "text": "1 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "2. Background ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            83,
+            215,
+            99
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Conformal prediction methods apply a wrapper on top of black-box predictive models to be able to subject them to statistical analysis. In order to generate meaningful predictions about future performance, it is assumed that we have access to a small calibration dataset that is representative of the deployment conditions. Performance on this dataset then provides the foundation for generating predictions about future performance. We begin by reviewing existing current distribution-free uncertainty quantification techniques and Bayesian quadrature methods. ",
+        "bbox": [
+            84,
+            109,
+            475,
+            261
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "2.1. Distribution-free Uncertainty Quantification Techniques ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            276,
+            429,
+            306
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Uncertainty quantification techniques provide guarantees on the future performance of a black-box predictive model mapping inputs X to outputs Y based on a calibration set consisting of $X _ { 1 } , \\ldots , X _ { n }$ and $Y _ { 1 } , \\dots , Y _ { n }$ . Different approaches do so in different ways. For more information on these techniques, refer to Shafer & Vovk (2008) or Angelopoulos & Bates (2023). ",
+        "bbox": [
+            84,
+            315,
+            475,
+            421
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Split Conformal Prediction The goal of Split Conformal Prediction (Vovk et al., 2005; Papadopoulos et al., 2002) is to generate a prediction set or interval that contains the ground-truth output with high probability. This is often expressed in terms of the coverage level $1 - \\alpha$ . It relies on a score function $s ( x , y )$ which measures the disagreement between a predictor’s output and the ground truth. ",
+        "bbox": [
+            84,
+            439,
+            475,
+            546
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "The conformal guarantee is ",
+        "bbox": [
+            84,
+            553,
+            269,
+            568
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\operatorname * {P r} \\left(Y _ {n + 1} \\notin \\mathcal {C} (X _ {n + 1})\\right) \\leq \\alpha , \\tag {1}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            184,
+            582,
+            473,
+            599
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "where ",
+        "bbox": [
+            84,
+            614,
+            130,
+            626
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\mathcal {C} (X _ {n + 1}) = \\{y: s (X _ {n + 1}, y) \\leq \\hat {q} \\} \\tag {2}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            163,
+            631,
+            473,
+            648
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "and qˆ is the ⌈(n+1)(1−α)⌉ quantile of $\\begin{array} { r l } { s _ { 1 } } & { { } = } \\end{array}$ n $s ( X _ { 1 } , \\stackrel { \\cdot } { Y _ { 1 } } ) , \\ldots , s _ { n } \\ = \\ s \\stackrel { \\prime \\prime } { ( X _ { n } , Y _ { n } ) }$ . Here, $ { \\mathcal { C } } ( X _ { n + 1 } )$ is a prediction set or interval which aims to include the ground-truth output. ",
+        "bbox": [
+            84,
+            657,
+            475,
+            720
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Conformal Risk Control In Conformal Risk Control (Angelopoulos et al., 2024), the goal is to generalize conformal prediction to more general loss functions that are monotonic functions of a single parameter λ. Conformal Risk Control (CRC) proceeds by viewing the coverage guarantee (1) as the expected value of a 0-1 loss. It is assumed that the maximum possible value of the loss is B and that the problem is “achievable” by design in that there exists some setting $\\lambda _ { \\operatorname* { m a x } }$ that satisfies the conformal guarantee. Additionally, each loss function $L _ { i } ( \\lambda )$ is assumed to be a monotonic non-increasing function of λ. The guarantee offered by Conformal Risk Control is of the form ",
+        "bbox": [
+            84,
+            739,
+            475,
+            905
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            496,
+            84,
+            825,
+            99
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\nE \\left(\\ell (\\mathcal {C} _ {\\hat {\\lambda}} (X _ {n + 1}), Y _ {n + 1})\\right) \\leq \\alpha , \\tag {3}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            589,
+            113,
+            885,
+            132
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "where ",
+        "bbox": [
+            496,
+            146,
+            542,
+            157
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\hat {\\lambda} = \\inf \\left\\{\\lambda : \\frac {n}{n + 1} \\hat {R} _ {n} (\\lambda) + \\frac {B}{n + 1} \\leq \\alpha \\right\\} \\tag {4}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            547,
+            170,
+            885,
+            205
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "and $\\begin{array} { r } { \\hat { R } _ { n } ( \\lambda ) = \\frac { 1 } { n } \\sum _ { i = 1 } ^ { n } L _ { i } ( \\lambda ) } \\end{array}$ is the empirical risk. ",
+        "bbox": [
+            496,
+            217,
+            826,
+            237
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "2.2. Bayesian Quadrature ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            252,
+            681,
+            266
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Bayesian quadrature (Diaconis, 1988; O’Hagan, 1991) is a general technique for evaluating integrals that allows for uncertainty in the integrand. It estimates the value of an integral $\\textstyle \\int _ { a } ^ { b } f ( x )$ dx by the following four steps: (1) place a prior $p ( f )$ on functions, (2) evaluate f at $x _ { 1 } , x _ { 2 } , \\ldots , x _ { n }$ , (3) compute a posterior given the observed values of f by Bayes’ rule, and (4) estimate $\\textstyle \\int _ { a } ^ { b } f ( x )$ dx. Suppose that $f ( x _ { i } ) = y _ { i }$ for i = 1, 2, . . . , n. The posterior over f is ",
+        "bbox": [
+            496,
+            273,
+            887,
+            401
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\np (f \\mid x _ {1: n}, y _ {1: n}) \\propto p (f) \\prod_ {i = 1} ^ {n} \\delta (y _ {i} - f (x _ {i})), \\tag {5}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            547,
+            414,
+            885,
+            454
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "where $\\delta ( \\cdot )$ is the Dirac delta function. The posterior mean then provides an estimate for the integral: ",
+        "bbox": [
+            496,
+            465,
+            885,
+            498
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\int_ {a} ^ {b} f (x) d x \\approx \\int_ {a} ^ {b} f _ {n} (x) d x, \\text { where } \\tag {6}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            566,
+            510,
+            885,
+            546
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "equation",
+        "text": "$$\nf _ {n} (t) = E (f (t) \\mid x _ {1: n}, y _ {1: n}). \\tag {7}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            612,
+            547,
+            885,
+            565
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "It has been demonstrated that many classical quadrature procedures such as the trapezoid rule can be recovered by placing a Gaussian process prior on functions (Karvonen & Sarkk ¨ a¨, 2017). ",
+        "bbox": [
+            496,
+            578,
+            885,
+            638
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "2.3. Summary and Prospectus ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            656,
+            710,
+            671
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Bayesian quadrature provides an illustration of how a primarily numerical method can be connected to Bayesian inference, and in doing so potentially admit additional information about the underlying function that can be incorporated via a prior distribution. In next section, we will see how a similar approach can be applied to conformal prediction, identifying a Bayesian framework that reproduces existing distribution-free uncertainty quantification techniques. The challenge in doing so is that we want guarantees of the style obtained from Bayesian models, but we want to make the approach as general as possible in its assumptions about the underlying distribution. We solve this problem via an approach inspired by probabilistic numerics to construct a nonparametric characterization of the underlying distribution based on the calibration set. ",
+        "bbox": [
+            495,
+            678,
+            888,
+            905
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "page_number",
+        "text": "2 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "3. Decision-theoretic Formulation ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            83,
+            370,
+            99
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "In this section we show how split conformal prediction and conformal risk control can be formulated as instances of a general decision problem. ",
+        "bbox": [
+            84,
+            109,
+            473,
+            155
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Let $z = ( z _ { 1 } , \\ldots , z _ { n } )$ be a set of calibration data where each observation $z _ { i } = ( x _ { i } , y _ { i } )$ consists of an input and a ground truth label. Let θ denote the true state of nature that defines a shared density $f ( z _ { i } \\mid \\theta )$ for the data.1 A new test point $z _ { \\mathrm { n e w } }$ is assumed to have the same distribution. Let λ be a control parameter (e.g. threshold) that must be chosen based on the calibration data. We assume the presence of a loss function $L ( \\theta , \\lambda )$ which quantifies the loss incurred by selecting λ when the true state of nature is θ. ",
+        "bbox": [
+            84,
+            162,
+            475,
+            297
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "The decision-theoretic goal is to choose a decision rule $\\lambda ( z )$ that controls the risk: ",
+        "bbox": [
+            84,
+            305,
+            475,
+            335
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\nR (\\theta , \\lambda) = \\int L (\\theta , \\lambda (z)) f (z \\mid \\theta) d z. \\tag {8}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            158,
+            345,
+            473,
+            376
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "It is often desirable to choose λ so that it is robust to any possible state of nature θ. The maximum risk is defined as ",
+        "bbox": [
+            84,
+            386,
+            473,
+            416
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\bar {R} (\\lambda) = \\sup _ {\\theta} R (\\theta , \\lambda). \\tag {9}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            207,
+            426,
+            473,
+            454
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "In distribution-free uncertainty quantification applications, it is often trivial to achieve arbitrarily low risk (for example by forming prediction sets covering the entire output space). We thus want to find decision rules whose risk is upper bounded by a constant α: ",
+        "bbox": [
+            84,
+            464,
+            475,
+            539
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\bar {R} (\\lambda) \\leq \\alpha , \\tag {10}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            241,
+            551,
+            473,
+            569
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "and use another criterion (such as expected prediction set size) to select among these. We call a rule that satisfies (10) an α-acceptable decision rule. ",
+        "bbox": [
+            84,
+            580,
+            473,
+            626
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "3.1. Recovering Split Conformal Prediction ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            643,
+            390,
+            657
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "We now show how split conformal prediction is a special case of this decision-theoretic problem. Let $L _ { \\mathrm { s c p } } ( \\theta , \\lambda )$ be the miscoverage loss: ",
+        "bbox": [
+            84,
+            666,
+            473,
+            712
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\begin{array}{l} L _ {\\mathrm{scp}} (\\theta , \\lambda) = \\operatorname * {P r} \\{s (z _ {\\mathrm{new}}) > \\lambda \\} \\tag {11} \\\\ = 1 - \\operatorname * {P r} \\{s (z _ {\\text { new }}) \\leq \\lambda \\} \\\\ = 1 - \\int \\mathbb {1} \\left\\{s \\left(z _ {\\text { new }}\\right) \\leq \\lambda \\right\\} f \\left(z _ {\\text { new }} \\mid \\theta\\right) d z _ {\\text { new }}, \\\\ \\end{array}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            101,
+            723,
+            473,
+            792
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "where s is an arbitrary nonconformity function. ",
+        "bbox": [
+            84,
+            804,
+            398,
+            819
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Proposition 3.1. Define $s _ { i } \\triangleq s ( z _ { i } ) f o r i = 1 , . . . , n$ and let $s _ { ( 1 ) } \\leq s _ { ( 2 ) } \\leq . . . \\leq s _ { ( n ) }$ be the corresponding order ",
+        "bbox": [
+            84,
+            824,
+            475,
+            856
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "statistics. Let $\\lambda _ { \\mathrm { s c p } }$ be the following decision rule: ",
+        "bbox": [
+            496,
+            84,
+            825,
+            101
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\lambda_ {\\mathrm{scp}} = \\left\\{ \\begin{array}{l l} s _ {(\\lceil (n + 1) (1 - \\alpha) \\rceil)}, & \\text { if } \\lceil (n + 1) (1 - \\alpha) \\rceil \\leq n \\\\ \\infty , & \\text { otherwise. } \\end{array} \\right. \\tag {12}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            514,
+            111,
+            885,
+            162
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Then $\\lambda _ { \\mathrm { s c p } }$ is an α-acceptable decision rule for the miscoverage loss $L _ { \\mathrm { s c p } }$ defined in (11). ",
+        "bbox": [
+            496,
+            165,
+            887,
+            196
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Proof. Proofs for all theoretical results may be found in Appendix B. □ ",
+        "bbox": [
+            496,
+            210,
+            885,
+            242
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Therefore the prediction set can be constructed as in (2): ",
+        "bbox": [
+            496,
+            257,
+            870,
+            272
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\mathcal {C} _ {\\mathrm{scp}} (x _ {\\mathrm{new}}) = \\{y \\in \\mathcal {Y}: s (x _ {\\mathrm{new}}, y) \\leq \\lambda_ {\\mathrm{scp}} \\}, \\tag {13}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            549,
+            284,
+            885,
+            301
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "and by Proposition 3.1, $\\mathcal { C } _ { \\mathrm { s c p } }$ satisfies the conformal guarantee from (1). ",
+        "bbox": [
+            496,
+            311,
+            887,
+            342
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "3.2. Recovering Conformal Risk Control ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            359,
+            784,
+            373
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Conformal risk control generalizes split conformal prediction by considering losses that are monotonic non-increasing functions of a single parameter λ. ",
+        "bbox": [
+            496,
+            382,
+            887,
+            428
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\nL _ {\\mathrm{crc}} (\\theta , \\lambda) = \\int \\ell (z _ {\\mathrm{new}}, \\lambda) f (z _ {\\mathrm{new}} \\mid \\theta) d z _ {\\mathrm{new}}, \\tag {14}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            535,
+            438,
+            885,
+            469
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "where $\\ell ( z _ { \\mathrm { n e w } } , \\lambda )$ is an individual loss function that is monotonically non-increasing in λ. ",
+        "bbox": [
+            496,
+            479,
+            887,
+            510
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Proposition 3.2. Let $\\lambda _ { \\mathrm { c r c } }$ be the following decision rule: ",
+        "bbox": [
+            496,
+            515,
+            874,
+            530
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\lambda_ {\\mathrm{crc}} = \\inf \\left\\{\\lambda : \\frac {1}{n + 1} \\left(\\sum_ {i = 1} ^ {n} \\ell (z _ {i}, \\lambda) + B\\right) \\leq \\alpha \\right\\}. \\tag {15}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            504,
+            539,
+            885,
+            580
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Then $\\lambda _ { \\mathrm { c r c } }$ is an α-acceptable decision rule for $L _ { \\mathrm { c r c } }$ defined in (14). ",
+        "bbox": [
+            496,
+            590,
+            885,
+            619
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Note in particular that when $\\ell ( z , \\lambda )$ can be expressed in the form $\\ell ( \\mathcal { C } _ { \\lambda } ( x _ { n + 1 } ) , y _ { n + 1 } )$ , this recovers the conformal risk control guarantee from (3). ",
+        "bbox": [
+            496,
+            633,
+            885,
+            679
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "4. Our Approach ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            698,
+            645,
+            715
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "We introduce our approach by reinterpreting split conformal prediction and conformal risk control as special cases of a more general Bayesian procedure. In order to do so, we borrow ideas from both Bayesian quadrature (Diaconis, 1988; O’Hagan, 1991) and distribution-free tolerance regions (Guttman, 1970). Bayesian quadrature (Section 2.2) solves a numerical integration problem by placing a prior on functions and using Bayesian inference to compute a distribution over the value of the integral. Distributionfree tolerance regions provide a distribution over quantile spacings that holds regardless of the original underlying distribution. Putting these ideas together allows us to extend conformal prediction by producing bounds on expected loss tailored to the actual losses observed in the calibration set. ",
+        "bbox": [
+            495,
+            724,
+            887,
+            905
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "page_footnote",
+        "text": "1In the interest of notational convenience, we assume densities and integrals over zi but these may be replaced by probability mass functions and summations as appropriate. ",
+        "bbox": [
+            84,
+            864,
+            473,
+            906
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "page_number",
+        "text": "3 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            84,
+            85,
+            473,
+            114
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "The remainder of this section is structured as follows. In Section 4.1, we discuss the relationship between risk control and Bayes risk. In Section 4.2, we describe a general approach for using Bayesian quadrature to bound the posterior risk. In Section 4.3, we make the quadrature “distribution-$\\mathrm { f r e e } ^ { , \\ast }$ by removing the dependence on a prior over functions. In Section 4.4 we handle uncertainty in the evaluation locations of the function by applying results that characterize the spacing between consecutive quantiles. In Section 4.5, we show how to use these results to produce an upper bound on the expected loss. Finally, in Section 4.6, we show how previous conformal prediction techniques can be viewed as a special case of our procedure that only considers the expectation of the posterior loss. ",
+        "bbox": [
+            84,
+            122,
+            475,
+            334
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "4.1. Bayes Risk ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            351,
+            196,
+            364
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "The risk $R ( \\theta , \\lambda )$ measures the expected loss for one who already knows the true state of nature θ but not the particular data observed. However, in practical applications the situation is reversed: we do know the observed data but there is uncertainty about the state of nature. Therefore, we want a decision rule that protects against high loss for a range of possible θ. This idea is expressed as the integrated risk: ",
+        "bbox": [
+            84,
+            373,
+            475,
+            479
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\nr (\\pi , \\lambda) = \\int R (\\theta , \\lambda) \\pi (\\theta) d \\theta , \\tag {16}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            179,
+            489,
+            473,
+            520
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "where the prior $\\pi ( \\theta ) \\geq 0$ measures the relative importance of the different possible states of nature. It is well-known that the minimizer of the integrated risk is the so-called Bayes decision rule: ",
+        "bbox": [
+            84,
+            530,
+            473,
+            589
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\lambda^ {\\pi} \\triangleq \\underset {\\lambda} {\\operatorname{argmin}} r (\\lambda \\mid z), \\tag {17}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            202,
+            599,
+            473,
+            625
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "where $r ( \\lambda \\mid z )$ is the posterior risk ",
+        "bbox": [
+            84,
+            633,
+            318,
+            650
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\nr (\\lambda \\mid z) = E (L _ {\\lambda} \\mid z) = \\int L (\\theta , \\lambda (z)) \\pi (\\theta \\mid z) d \\theta , \\tag {18}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            99,
+            660,
+            473,
+            691
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "and $\\pi ( \\theta \\mid z ) \\propto \\pi ( \\theta ) f ( z \\mid \\theta )$ . Interestingly, the worst-case integrated risk of a decision rule is identical to its maximum risk (9) ",
+        "bbox": [
+            84,
+            700,
+            473,
+            744
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\bar {r} (\\lambda) \\triangleq \\sup _ {\\pi} r (\\pi , \\lambda) = \\sup _ {\\theta} R (\\theta , \\lambda) = \\bar {R} (\\lambda). \\tag {19}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            120,
+            755,
+            473,
+            780
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "We can therefore focus on bounding the worst-case integrated risk $\\bar { r } ( \\lambda )$ , since this will also bound the maximum risk $\\bar { R } ( \\lambda )$ . ",
+        "bbox": [
+            84,
+            789,
+            475,
+            834
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "4.2. Reformulation as Bayesian Quadrature ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            851,
+            393,
+            867
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "We now turn our attention to finding λ minimizing the posterior risk (18). Consider risks that can be expressed as the expectation over individual losses: ",
+        "bbox": [
+            84,
+            875,
+            475,
+            905
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            496,
+            85,
+            727,
+            99
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\nL (\\theta , \\lambda) = \\int \\ell (z _ {\\text { new }}, \\lambda) f (z _ {\\text { new }} \\mid \\theta) d z _ {\\text { new }}. \\tag {20}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            555,
+            107,
+            885,
+            138
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "It is well-known that the expectation of a random variable is equal to the definite integral of its quantile function over its domain (Shorack, 2000, p. 116). Consider the distribution function of individual losses induced by λ for a particular value of θ: ",
+        "bbox": [
+            496,
+            143,
+            885,
+            218
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\nF (\\ell) \\triangleq \\operatorname * {P r} \\{\\ell (z _ {\\text { new }}, \\lambda) \\leq \\ell \\mid \\theta \\} \\tag {21}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            586,
+            227,
+            885,
+            244
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "The corresponding quantile function is: ",
+        "bbox": [
+            496,
+            253,
+            759,
+            268
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\nK (t) \\equiv F ^ {- 1} (t) = \\inf \\{\\ell : F (\\ell) \\geq t \\}, \\tag {22}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            565,
+            275,
+            885,
+            292
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "and the expected loss given K is simply $\\textstyle \\int _ { 0 } ^ { 1 } K ( t ) d t .$ ",
+        "bbox": [
+            496,
+            301,
+            841,
+            320
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "Instead of performing posterior inference over θ, we propose to take an approach inspired by Bayesian quadrature that places a corresponding prior over K. Figure 1 shows a schematic overview of Bayesian quadrature in this setting and how our proposed approach differs. The posterior risk given the observed individual losses $\\ell _ { i } \\triangleq \\ell ( \\bar { z } _ { i } , \\lambda )$ for $i =$ $1 , \\ldots , n$ becomes: ",
+        "bbox": [
+            496,
+            325,
+            885,
+            430
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\nE (L \\mid \\ell_ {1: n}) = \\int J [ K ] p (K \\mid \\ell_ {1: n}) d K, \\tag {23}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            560,
+            436,
+            885,
+            469
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "where $\\begin{array} { r } { J [ K ] \\triangleq \\int _ { 0 } ^ { 1 } K ( t ) d t } \\end{array}$ and we have suppressed the dependence on λ for notational convenience. The posterior over quantile functions can be expressed as: ",
+        "bbox": [
+            496,
+            478,
+            885,
+            525
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\np (K \\mid \\ell_ {1: n}) = \\int p (K \\mid t _ {1: n}, \\ell_ {1: n}) p (t _ {1: n} \\mid \\ell_ {1: n}) d t _ {1: n} \\tag {24}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            514,
+            531,
+            885,
+            583
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\np (K \\mid t _ {1: n}, \\ell_ {1: n}) \\propto \\pi (K) \\prod_ {i = 1} ^ {n} \\delta (\\ell_ {i} - K (t _ {i})). \\tag {25}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            514,
+            587,
+            885,
+            626
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "This resembles the Bayesian quadrature problem from Section 2.2, except the evaluation sites $t _ { 1 } , \\ldots , t _ { n }$ are unknown. Fortunately, the distribution of $t _ { 1 } , \\ldots , t _ { n }$ is independent of the true distribution of the losses, as we shall now show. ",
+        "bbox": [
+            496,
+            640,
+            887,
+            700
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "4.3. Elimination of the Prior Distribution ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            717,
+            785,
+            731
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "In order to address the dependence of the posterior risk on the prior $\\pi ( K )$ , we derive an upper bound on the posterior expected loss. The bound takes the form of a weighted sum of the observed losses, where the weights are determined by the spacing between consecutive quantiles. ",
+        "bbox": [
+            495,
+            739,
+            885,
+            816
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "Theorem 4.1. Let $t _ { ( 0 ) } = 0 , t _ { ( n + 1 ) } = 1 ,$ , and $\\ell _ { ( n + 1 ) } = B$ Then ",
+        "bbox": [
+            496,
+            819,
+            885,
+            847
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\sup _ {\\pi} E (L \\mid t _ {1: n}, \\ell_ {1: n}) \\leq \\sum_ {i = 1} ^ {n + 1} u _ {i} \\ell_ {(i)}, \\tag {26}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            573,
+            847,
+            885,
+            887
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "where $u _ { i } = t _ { ( i ) } - t _ { ( i - 1 ) }$ . ",
+        "bbox": [
+            496,
+            891,
+            665,
+            907
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            71
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "page_number",
+        "text": "4 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "chart",
+        "img_path": "images/cb9fe1f33096924351f6a697a9ddf2658eb8051daa97aaa007eaca3c43c691a7.jpg",
+        "content": "| Quantile Level t | Loss (Line 1) | Loss (Line 2) | Loss (Line 3) | Loss (Line 4) | Loss (Line 5) | Loss (Line 6) | Loss (Line 7) | Loss (Line 8) | Loss (Line 9) | Loss (Line 10) |\n| ---------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | -------------- |\n| 0                | 0             | 0             | 0             | 0             | 0             | 0             | 0             | 0             | 0             | 0              |\n| t₁               | ~0.1          | ~0.1          | ~0.1          | ~0.1          | ~0.1          | ~0.1          | ~0.1          | ~0.1          | ~0.1          | ~0.1           |\n| t₂               | ~0.3          | ~0.3          | ~0.3          | ~0.3          | ~0.3          | ~0.3          | ~0.3          | ~0.3          | ~0.3          | ~0.3           |\n| t₃               | ~0.8          | ~0.8          | ~0.8          | ~0.8          | ~0.8          | ~0.8          | ~0.8          | ~0.8          | ~0.8          | ~0.8           |",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "sub_type": "line",
+        "bbox": [
+            91,
+            85,
+            349,
+            246
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "chart",
+        "img_path": "images/743b893a3c16100d5f4023c987acb59fe0885704b5863212ecd957fad16ce9de.jpg",
+        "content": "| Quantile Level t | Loss |\n| ---------------- | ---- |\n| 0                | 0    |\n| 1                | 1    |",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "sub_type": "bar",
+        "bbox": [
+            359,
+            85,
+            612,
+            246
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "chart",
+        "img_path": "images/1121a73045a46487c211038b0d54860b14ead53da88c22f8f59174c5da61402c.jpg",
+        "content": "| Loss | Density |\n|------|---------|\n| 0.0  | 0.0     |\n| 0.2  | 0.8     |\n| 0.4  | 0.95    |\n| 0.6  | 0.8     |\n| 0.8  | 0.2     |\n| 1.0  | 0.0     |",
+        "chart_caption": [
+            "Figure 1. Overview of our approach. Left: Standard Bayesian quadrature places a prior over the quantile function of the loss distribution. The posterior is formed via Bayes’ rule after observing a set of loss values and quantile levels. However, in practice quantile levels are not directly observed. Middle: Our approach combines properties of quantile spacings with a right rectangular integration rule to construct an upper bound on the posterior distribution of the expected loss. Randomly sampled spacings and corresponding quantile functions are shown in blue along with a 95% credible interval for each quantile level in black. Right: The posterior distribution for a random variable $L ^ { + }$ that upper bounds the expected loss is constructed by integrating over the unknown quantile levels. "
+        ],
+        "chart_footnote": [],
+        "sub_type": "line",
+        "bbox": [
+            625,
+            85,
+            880,
+            247
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Theorem 4.1 is based on the definite integral of the “worstcase” quantile function that is consistent with the observations. This strategy eliminates the need to specify a prior or evaluate an integral over functions K. We now turn our attention to handling the uncertainty over the quantiles $t _ { 1 : n } .$ ",
+        "bbox": [
+            84,
+            367,
+            475,
+            444
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "4.4. Random Quantile Spacings ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            460,
+            310,
+            474
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "We now appeal to a result about distribution-free tolerance regions that characterizes the distribution of spacings between consecutive ordered quantiles. Knowledge of this distribution will allow us to handle the input noise in the quadrature problem. ",
+        "bbox": [
+            84,
+            483,
+            475,
+            559
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Lemma 4.2 (Distribution of Quantile Spacings (Aitchison & Dunsmore, 1975, p. 140)). Suppose that $\\ell _ { 1 } , \\ldots , \\ell _ { n }$ are drawn i.i.d. with continuous2 distribution function $F .$ Let $t _ { i } = F ( \\ell _ { i } )$ and $u _ { i } = t _ { ( i ) } - t _ { ( i - 1 ) }$ , where by convention $t _ { ( 0 ) } ~ = ~ 0$ and $t _ { ( n + 1 ) } ~ = ~ 1$ . Then $( u _ { 1 } , u _ { 2 } , \\ldots , u _ { n + 1 } ) \\cong$ $\\operatorname { D i r } ( 1 , \\ldots , 1 )$ . ",
+        "bbox": [
+            84,
+            571,
+            473,
+            662
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "We are now ready to present our algorithm for bounding the expected loss $E ( L \\mid \\ell _ { 1 : n } )$ . ",
+        "bbox": [
+            84,
+            683,
+            473,
+            715
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "4.5. Bound on Maximum Posterior Risk ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            729,
+            367,
+            744
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Putting together Lemma 4.2 and Theorem 4.1 allows us to bound the maximum posterior risk. ",
+        "bbox": [
+            84,
+            753,
+            473,
+            785
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Theorem 4.3. Define $\\ell _ { ( i ) }$ to be the order statistics of $\\ell _ { 1 } , \\dots , \\ell _ { n } f o r i = 1 , \\dots , n$ and $\\ell _ { ( n + 1 ) } \\triangleq B .$ . Let $L ^ { + }$ be the random variable defined as follows: ",
+        "bbox": [
+            84,
+            797,
+            475,
+            832
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            496,
+            367,
+            761,
+            382
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "equation",
+        "text": "$$\nU _ {1}, \\dots , U _ {n + 1} \\sim \\mathrm{Dir} (1, \\dots , 1), L ^ {+} = \\sum_ {i = 1} ^ {n + 1} U _ {i} \\ell_ {(i)}. \\tag {27}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            511,
+            393,
+            885,
+            436
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Then for any $b \\in ( - \\infty , B ] _ { \\mathrm { \\Omega } }$ , ",
+        "bbox": [
+            496,
+            446,
+            679,
+            462
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\inf _ {\\pi} \\operatorname * {P r} (L \\leq b \\mid \\ell_ {1: n}) \\geq \\operatorname * {P r} (L ^ {+} \\leq b). \\tag {28}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            568,
+            473,
+            885,
+            496
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Theorem 4.3 states that $L ^ { + }$ stochastically dominates the posterior risk3, which allows us to directly form upper confidence bounds as follows. ",
+        "bbox": [
+            496,
+            515,
+            887,
+            559
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Corollary 4.4. For any desired confidence level $\\beta \\in ( 0 , 1 )$ , define ",
+        "bbox": [
+            496,
+            566,
+            887,
+            595
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "equation",
+        "text": "$$\nb _ {\\beta} ^ {*} = \\inf _ {b} \\{b: \\operatorname * {P r} (L ^ {+} \\leq b \\mid \\ell_ {1: n}) \\geq \\beta \\}. \\tag {29}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            562,
+            607,
+            885,
+            630
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "$\\begin{array} { r } { T h e n \\operatorname* { i n f } _ { \\pi } \\operatorname* { P r } ( L \\leq b \\mid \\ell _ { 1 : n } ) \\geq \\beta f o r a n y b \\geq b _ { \\beta } ^ { * } . } \\end{array}$ ",
+        "bbox": [
+            496,
+            642,
+            813,
+            659
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "The critical value $b _ { \\beta } ^ { * }$ can be calculated by applying techniques for bounding linear combinations of Dirichlet random variables (Ng et al., 2011, p. 63). Alternatively, straightforward Monte Carlo simulation of $L ^ { + }$ is often sufficient, and is the approach we take in our experiments. An illustration is shown in Figure 2. ",
+        "bbox": [
+            495,
+            670,
+            888,
+            760
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "4.6. Recovering Conformal Methods ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            777,
+            754,
+            792
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "This perspective puts the previous distribution-free uncertainty techniques in a new light. Taking the expected value ",
+        "bbox": [
+            495,
+            801,
+            887,
+            832
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "page_footnote",
+        "text": "2The correspondence to a Dirichlet distribution holds exactly for continuous distributions. Weighted sums of Dirichlet random variates stochastically dominate weighted sums of discrete quantile spacings, and thus due to space constraints we only consider continuous distributions here. ",
+        "bbox": [
+            84,
+            840,
+            475,
+            905
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "page_footnote",
+        "text": "3We note that the distribution of the $U _ { i }$ conditions just on the order of the losses and not their specific values. This assumption is consistent with the frequentist treatment of conformal prediction, which assumes that a new observation is equally likely to fall into each of the intervals formed by the loss values and the endpoints. ",
+        "bbox": [
+            495,
+            840,
+            887,
+            905
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "page_number",
+        "text": "5 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "chart",
+        "img_path": "images/dfeece89e4a7cc46b2640656d08c27ebf82f333ca58d9a09ecf69ad44567ee98.jpg",
+        "content": "| Quantile Level t | Loss (Bar) | Loss (Line) |\n| ---------------- | ---------- | ----------- |\n| ℓ(1)             | ℓ(1)       | ℓ(1)        |\n| ℓ(2)             | ℓ(2)       | ℓ(2)        |\n| ℓ(3)             | ℓ(3)       | ℓ(3)        |\n| ℓ(4)             | ℓ(4)       | ℓ(4)        |\n| ℓ(5)             | ℓ(5)       | ℓ(5)        |",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "sub_type": "bar_line",
+        "bbox": [
+            96,
+            85,
+            483,
+            267
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "chart",
+        "img_path": "images/b1cefe1ce2a353af1477a9e26db74e48010f14db04c26eb19167e54fabb518ee.jpg",
+        "content": "| Quantile Level t | Loss  |\n| ---------------- | ----- |\n| t(1)             | ℓ(1)  |\n| t(2)             | ℓ(2)  |\n| t(3)             | ℓ(3)  |\n| t(4)             | ℓ(4)  |\n| t(5)             | ℓ(5)  |\n| 1                | B     |",
+        "chart_caption": [
+            "Figure 2. Our Bayesian approach to conformal prediction accounts for the variability in quantile levels better than previous approaches. Left: Conformal Risk Control (Angelopoulos et al., 2024) considers only the expectation over the unobserved quantile values $t _ { 1 } , \\ldots , t _ { n }$ . This can underestimate the true expected loss (shown here: estimated expected loss 0.45 vs. true expected loss 0.50). Right: Our approach makes use of the fact that the quantile spacings are drawn from a Dirichlet distribution. By considering the full distribution over quantiles, we gain a more complete view of the expected loss. Shown here is one sample drawn from this distribution, which estimates the expected loss as 0.58. "
+        ],
+        "chart_footnote": [],
+        "sub_type": "line",
+        "bbox": [
+            493,
+            85,
+            880,
+            266
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "of $L ^ { + }$ , we find ",
+        "bbox": [
+            84,
+            386,
+            187,
+            401
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "equation",
+        "text": "$$\nE (L ^ {+}) = \\sum_ {i = 1} ^ {n + 1} E (U _ {i}) \\ell_ {(i)} = \\frac {1}{n + 1} \\left(\\sum_ {i = 1} ^ {n} \\ell_ {i} + B\\right). \\tag {30}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            98,
+            412,
+            475,
+            454
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "The Conformal Risk Control decision rule (15) then is simply the infimum over λ for which $E ( L ^ { + } ) \\leq \\alpha$ . ",
+        "bbox": [
+            84,
+            463,
+            475,
+            494
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "For, split conformal prediction, the individual loss is defined as $\\ell _ { i } = 1 - \\mathbb { 1 } \\{ s _ { i } \\leq \\lambda \\}$ . Therefore, suppose that $\\lambda = s _ { ( k ) }$ . The expected value of $L ^ { + }$ then becomes: ",
+        "bbox": [
+            84,
+            501,
+            475,
+            546
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\begin{array}{l} E (L ^ {+}) = \\frac {1}{n + 1} \\left(n + 1 - \\sum_ {i = 1} ^ {n} \\mathbb {1} \\{s _ {i} \\leq s _ {(k)} \\}\\right) (31) \\\\ = 1 - \\frac {k}{n + 1} (32) \\\\ \\end{array}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            109,
+            556,
+            473,
+            631
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "Therefore, $E ( L ^ { + } ) \\ \\leq \\ \\alpha$ is satisfied whenever $k \\geq ( n +$ $1 ) ( 1 - \\alpha )$ , and in particular by $k ^ { * } = \\lceil ( n + 1 ) ( 1 - \\alpha ) \\rceil$ ⌉. This recovers (12) when $\\lceil ( n + 1 ) ( 1 - \\alpha ) \\rceil \\leq n .$ . ",
+        "bbox": [
+            84,
+            641,
+            475,
+            686
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "Putting these results together, we have recovered standard conformal prediction techniques but have the additional flexibility of considering the distribution of $L ^ { + }$ rather than the expected value alone. Our experiments explore the value of this approach. ",
+        "bbox": [
+            84,
+            694,
+            473,
+            768
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "5. Experiments ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            789,
+            217,
+            806
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "The primary goal of our experiments is to demonstrate the utility of producing a posterior distribution over the expected loss. We conduct experiments on both synthetic data and calibration data collected from MS-COCO (Lin et al., 2014). For each data setting, we randomly generate $M = 1 0 \\small { , } 0 0 0$ data splits. Each method is used to select λ with the goal of controlling the risk such that $R ( \\theta , \\lambda ) \\leq \\alpha$ for unknown θ. We compare algorithms on the basis of both the relative frequency of incurring risk greater than α and the prediction set size of the chosen λ. The ideal algorithm would select λ such that the relative frequency of exceeding the target risk is at most a target failure rate of $1 - \\beta = 0 . 0 5$ while minimizing prediction set size. ",
+        "bbox": [
+            84,
+            814,
+            475,
+            905
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            496,
+            386,
+            885,
+            492
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "As demonstrated in Section 4.6, our method recovers conformal risk control by taking the expected value of $L ^ { + }$ . Therefore, in order to demonstrate the effect of targeting a conditional guarantee (as opposed to a marginal one as in conformal risk control), we use our Bayesian quadraturebased method to compute the decision rule based on the one-sided highest posterior density (HPD) interval: ",
+        "bbox": [
+            496,
+            500,
+            888,
+            604
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\lambda_ {\\mathrm{hpd}} ^ {\\beta} \\triangleq \\inf _ {\\lambda} \\{\\lambda : \\operatorname * {P r} (L ^ {+} \\leq \\alpha \\mid \\ell_ {1: n}) \\geq \\beta \\}, \\tag {33}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            553,
+            621,
+            885,
+            646
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "by finding the corresponding critical values $b _ { \\beta } ^ { * }$ according to (29) via Monte Carlo simulation of Dirichlet random variates with 1000 samples. We include Risk-controlling Prediction Sets (RCPS) (Bates et al., 2021) with Hoeffding upper confidence bound as an additional baseline. Code for our experiments is publicly available on Github.4 ",
+        "bbox": [
+            496,
+            662,
+            885,
+            753
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "5.1. Synthetic Binomial Data ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            770,
+            702,
+            784
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "We first sample directly from a known loss distribution so that we can directly compute the frequency of excessively large risk. Here the loss distribution is chosen to be a scaled binomial distribution, normalized to have a maximum loss of $B = 1$ and probability of failure set to $1 - \\lambda$ . This was ",
+        "bbox": [
+            495,
+            792,
+            885,
+            869
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "page_footnote",
+        "text": "4https://github.com/jakesnell/ conformal-as-bayes-quad ",
+        "bbox": [
+            496,
+            877,
+            784,
+            905
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "page_number",
+        "text": "6 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "table",
+        "img_path": "images/fa20b57615c14e41be8530002e8b225d85e823a341c8a13caf04b47a59bd4402.jpg",
+        "table_caption": [
+            "Table 1. Relative frequency of trials (out of 10,000) for which the resulting decision rule λ exceeded the target risk threshold α. "
+        ],
+        "table_footnote": [
+            "Note: Error bars are computed as 95% Clopper-Pearson confidence intervals for binomial proportions. "
+        ],
+        "table_body": "<table><tr><td>Decision Rule</td><td>Relative Freq.</td><td>95% CI</td></tr><tr><td>CRC</td><td>21.20%</td><td>[20.40%, 22.01%]</td></tr><tr><td>RCPS</td><td>0.00%</td><td>[0.00%, 0.04%]</td></tr><tr><td>Ours ( $\\beta = 0.95$ )</td><td>0.03%</td><td>[0.01%, 0.09%]</td></tr></table>",
+        "bbox": [
+            86,
+            125,
+            470,
+            203
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "simulated by computing ",
+        "bbox": [
+            84,
+            263,
+            250,
+            279
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\ell (z _ {i}, \\lambda) = \\frac {1}{K} \\sum_ {k = 1} ^ {K} \\mathbb {1} \\{V _ {i k} > \\lambda \\}, \\tag {34}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            174,
+            292,
+            475,
+            334
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "where $V _ { i k } \\mathrm { ~  ~ { ~ \\sim ~ } ~ } \\mathrm { U n i f o r m } ( 0 , 1 )$ for $\\begin{array} { r c l } { i } & { = } & { 1 , \\dots , n } \\end{array}$ and $k = 1 , \\ldots , K$ . This loss is therefore monotonically nonincreasing in λ and achieves zero loss at $\\lambda _ { \\operatorname* { m a x } } = 1$ . We set $n = 1 0 , K = 4$ , and $\\alpha = 0 . 4 .$ ",
+        "bbox": [
+            84,
+            348,
+            475,
+            407
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Since the expectation of the loss (34) is $1 - \\lambda ,$ any trial for which $\\lambda < 0 . 6$ constitutes a risk exceeding the α threshold. The relative frequency of trials exceeding this risk threshold are tabulated in Table 5.1. A histogram of the chosen λ for each of the methods across all 10,000 trials is shown in Figure 3. For conformal risk control, the mean risk across all trials was $0 . 3 3 6 3 \\pm 0 . 0 0 0 7$ and for our approach $\\lambda _ { \\mathrm { h p d } } ^ { 0 . 9 5 }$ the mean risk was $0 . 1 7 5 8 \\pm 0 . 0 0 0 6$ . In order to visualize the distribution of $L ^ { + }$ , we plot a histogram of $L ^ { + }$ according to (27) estimated with 100,000 Dirichlet samples for three settings of $\\lambda \\in \\{ 0 . 7 , 0 . 8 , 0 . 9 \\}$ . The results are shown in Figure 4. ",
+        "bbox": [
+            84,
+            415,
+            475,
+            598
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "5.2. Synthetic Heteroskedastic Data ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            614,
+            338,
+            628
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "In this experiment we also use 10,000 random trials. We use $n = 2 0 0$ calibration samples each. To achieve heteroskedasticity, we let $X \\sim U [ 0 , 4 ]$ and $Y \\mid X \\sim { \\mathcal { N } } ( 0 , X ^ { 2 } )$ . The prediction intervals are then formed as $[ - \\hat { \\lambda } , \\hat { \\lambda } ]$ where λˆ is selected by each method. The loss is the miscoverage loss and the target loss is set to $\\alpha = 0 . 1$ (i.e. 90% coverage). The maximum allowable risk failure rate is set to 5% (i.e. $\\beta = 0 . 9 5 )$ . The results are show in Table 5.2. ",
+        "bbox": [
+            84,
+            637,
+            475,
+            758
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "5.3. False Negative Rate on MS-COCO ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            776,
+            362,
+            791
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "We also compare methods on controlling the false negative rate of multilabel classification on the MS-COCO dataset (Lin et al., 2014). The experimental setup mirrors that used by Angelopoulos & Bates (2023, Section 5.1). Each random split contains 1000 calibration examples and 3952 test examples. The results of this experiment are summarized in Table 5.3. ",
+        "bbox": [
+            84,
+            799,
+            475,
+            905
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "6. Discussion ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            83,
+            611,
+            99
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Our results in Table 5.1 demonstrate that even though the Conformal Risk Control marginal guarantee holds, a significant number of individual trials (21.20%) may incur risk exceeding the target threshold. In contrast, by using the more conservative HPD criterion, very few of the trials (0.03%) exceeded the target risk. In Table 5.2, both RCPS and our method achieve failure rate below the target of 5% but our method achieves significantly smaller prediction intervals. ",
+        "bbox": [
+            495,
+            109,
+            887,
+            243
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "These results point to the qualitative difference in a marginal guarantee, which averages over many possible yet unobserved data sets vs. a conditional guarantee which focuses on knowledge about the state of nature conditioned on the calibration data actually observed. Previous work on conditional guarantees (Barber et al., 2021; Gibbs et al., 2024) has focused on input-conditional guarantees, where the guarantee is conditioned on for all in the input domain. Guarantees of this nature have been shown to be generally impossible without stronger distribution assumptions. Our guarantees are perhaps better characterized by the term “data-conditional guarantee”, where we condition on the set of observed loss values. Our experiments demonstrate the practical benefits of this by achieving decisions that produce smaller prediction sets and intervals while not violating the constraint on maximum allowable failure rate. Our guarantees, in contrast, do not rely on strong distribution assumptions that would be necessary to produce an input-conditional guarantee. ",
+        "bbox": [
+            495,
+            252,
+            888,
+            540
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "The results are again confirmed in Table 5.3 on MS-COCO, which show that the marginal guarantees of Conformal Risk Control lead to an even greater percentage of trials exceeding the risk threshold. On the other hand, RCPS is able to control the risk but this comes at the cost of larger prediction sets. Our approach successfully balances these two concerns, producing prediction intervals that are shorter than baselines while not exceeding the maximum acceptable failure rate. It is also clear that the distribution of the expected loss upper bound $L ^ { + }$ in Figure 4 provides a more complete view of the range of possible losses and its dependence on λ, a perspective that is not offered by previous methods. ",
+        "bbox": [
+            495,
+            547,
+            888,
+            729
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Our goal in this work is to show that the Bayesian viewpoint unlocks a richer interpretation compared to previous works, which focus on marginal guarantees that as we have shown in the paper correspond to the posterior mean. In order to draw an explicit correspondence between our work and previous approaches, the dependence on the prior was removed in Section 4.3. The intuition is that that any rational decision maker operating according to the rules of probability, regardless of prior (sufficiently expressive), would agree with the upper-bounding distribution of we derive. Naturally, commitment to a specific choice of prior would lead to tighter distributions over the posterior risk, and in future work we seek to bridge these fields even further by exploring specific choices of priors over quantile functions. ",
+        "bbox": [
+            495,
+            734,
+            888,
+            902
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "page_number",
+        "text": "7 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "chart",
+        "img_path": "images/6afa791ce5a33ecf78a6a2dc82668a937961e776a253171972795cf9d99f685c.jpg",
+        "content": "| λ_crc Range | Number of Trials |\n|------------|------------------|\n| 0.4 - 0.5  | 0                |\n| 0.5 - 0.6  | 100              |\n| 0.6 - 0.7  | 300              |\n| 0.7 - 0.8  | 500              |\n| 0.8 - 0.9  | 100              |\n| 0.9 - 1.0  | 0                |",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "sub_type": "histogram",
+        "bbox": [
+            102,
+            84,
+            480,
+            299
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "chart",
+        "img_path": "images/5d37e8c4127df043d683882618527726e3810d322c828e89090695a8b2fcbc7e.jpg",
+        "content": "| λ_hpd^0.95 Bin | Number of Trials |\n| -------------- | ---------------- |\n| 0.0 - 0.1      | 0                |\n| 0.1 - 0.2      | 0                |\n| 0.2 - 0.3      | 0                |\n| 0.3 - 0.4      | 0                |\n| 0.4 - 0.5      | 0                |\n| 0.5 - 0.6      | 0                |\n| 0.6 - 0.7      | 0                |\n| 0.7 - 0.8      | 100              |\n| 0.8 - 0.9      | 600              |\n| 0.9 - 1.0      | 0                |",
+        "chart_caption": [
+            "Figure 3. Comparison of risk incurred by each procedure across multiple trials. Left: Histogram of the decision rule $\\lambda _ { \\mathrm { c r c } }$ chosen by Conformal Risk Control across $M = 1 0 { , } 0 0 0$ randomly sampled calibration sets. The region where per-trial risk exceeds α is highlighted in red. Right: Histogram of the $\\lambda _ { \\mathrm { h p d } } ^ { 0 . 9 5 }$ chosen according to our 95% Bayesian posterior interval. "
+        ],
+        "chart_footnote": [],
+        "sub_type": "histogram",
+        "bbox": [
+            483,
+            83,
+            861,
+            305
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "table",
+        "img_path": "images/c90fdd96a1a464bf220580698122d36ac00712994356d7277e398d1947c709ca.jpg",
+        "table_caption": [
+            "Table 2. Relative frequency of trials (out of 10,000) for which the resulting decision rule λ exceeded the target risk threshold α in the synthetic heteroskedastic experiment. "
+        ],
+        "table_footnote": [
+            "Note: Error bars are computed as 95% Clopper-Pearson confidence intervals for binomial proportions. "
+        ],
+        "table_body": "<table><tr><td>Decision Rule</td><td>Relative Freq.</td><td>95% CI</td><td>Mean Prediction Interval Length</td></tr><tr><td>Split Conformal Prediction / CRC</td><td>46.19%</td><td>[45.21%, 47.17%]</td><td>7.99</td></tr><tr><td>RCPS</td><td>0.0%</td><td>[0.0%, 0.04%]</td><td>14.29</td></tr><tr><td>Ours ( $\\beta = 0.95$ )</td><td>3.42%</td><td>[3.07%, 3.80%]</td><td>9.50</td></tr></table>",
+        "bbox": [
+            117,
+            421,
+            846,
+            500
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "table",
+        "img_path": "images/a269675a9975951dd1e459f2c908bc0119991cafe2c7c0f66681811d1048eb0b.jpg",
+        "table_caption": [
+            "Table 3. Results on MS-COCO comparing relative frequency of trials for which the resulting decision rule λ exceeded the target risk threshold α and average prediction set size. "
+        ],
+        "table_footnote": [],
+        "table_body": "<table><tr><td>Method</td><td>Relative Freq.</td><td>Pred. Set Size</td></tr><tr><td>CRC</td><td>45.05%</td><td>2.92</td></tr><tr><td>RCPS</td><td>0.0%</td><td>3.57</td></tr><tr><td>Ours ( $\\beta = 0.95$ )</td><td>5.43%</td><td>3.04</td></tr></table>",
+        "bbox": [
+            101,
+            595,
+            455,
+            675
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            84,
+            700,
+            475,
+            748
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "The limitations of our method lie primarily in the two main assumptions it makes. First, it assumes that the data at deployment time are independent and identically distributed to the calibration data. Second, it assumes an upper bound B on the losses. If either of these assumptions do not hold, then the guarantees produced by our method are no longer valid. Additionally, the bounds produced by our method are conservative in the sense that they hold for any choice of prior for the loss distribution (provided that the prior is consistent with the calibration data). Therefore, if the two aforementioned assumptions do hold, the actual loss values may be significantly less than indicated by our method. ",
+        "bbox": [
+            84,
+            753,
+            475,
+            905
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            496,
+            542,
+            885,
+            573
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "Overall, our approach demonstrates how conformal prediction techniques can be recovered and extended using Bayesian probability, all without having to specify a prior distribution. This Bayesian formulation is highly flexible due to its nonparametric nature, yet is amenable to incorporating specific information about the distribution of losses likely to be encountered. In practical applications, maximizing the risk with respect to all possible priors may be too conservative, and thus future work may explore the effect of specific priors on the risk estimate. ",
+        "bbox": [
+            495,
+            580,
+            887,
+            731
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "7. Related Work ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            750,
+            638,
+            766
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "Statistical Prediction Analysis. Statistical prediction analysis (Aitchison & Dunsmore, 1975) deals with the use of statistical inference to reason about the likely outcomes of future prediction tasks given past ones. Within statistical prediction analysis, the area of distribution-free prediction assumes that the parameters or the form of the distributions involved cannot be identified. This idea can be traced back to Wilks (1941), who constructed a method to form distribution-free tolerance regions. Tukey (1947; 1948) generalized distribution-free tolerance regions and introduced the concept of statistically equivalent blocks, which are analogous to the intervals between consecutive order statistics of the losses. Much of the relevant theory is summarized by Guttman (1970), and the Dirichlet distribution of quantile spacing is discussed by Aitchison & Dunsmore (1975). We build upon these works by connecting them to Bayesian quadrature and applying them in the more modern context of distribution-free uncertainty quantification. ",
+        "bbox": [
+            495,
+            776,
+            887,
+            897
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "page_number",
+        "text": "8 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "chart",
+        "img_path": "images/667dde793e4d793b383090c00ada151c55cc831272338cd15f79b68d59d0cc62.jpg",
+        "content": "| L⁺    | λ = 0.7 | λ = 0.8 | λ = 0.9 |\n|-------|---------|---------|---------|\n| 0.0   | 0.0     | 0.0     | 0.0     |\n| 0.1   | 0.0     | 0.0     | 1.0     |\n| 0.2   | 0.0     | 0.0     | 3.0     |\n| 0.3   | 0.0     | 1.0     | 4.0     |\n| 0.4   | 1.0     | 2.0     | 5.0     |\n| 0.5   | 2.0     | 3.0     | 4.0     |\n| 0.6   | 3.0     | 4.0     | 2.0     |\n| 0.7   | 4.0     | 5.0     | 1.0     |\n| 0.8   | 5.0     | 4.0     | 0.5     |\n| 0.9   | 4.0     | 3.0     | 0.2     |\n| 1.0   | 3.0     | 2.0     | 0.0     |",
+        "chart_caption": [
+            "Figure 4. Probability density for $L ^ { + }$ with $\\lambda \\in \\{ 0 . 7 , 0 . 8 , 0 . 9 \\}$ estimated using 100,000 Dirichlet samples. "
+        ],
+        "chart_footnote": [],
+        "sub_type": "area",
+        "bbox": [
+            91,
+            85,
+            472,
+            309
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            84,
+            375,
+            475,
+            526
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Bayesian Quadrature. The use of Bayesian probability to represent the outcome of a arbitrary computation is termed probabilistic numerics (Cockayne et al., 2019; Hennig et al., 2022). Since our approach is fundamentally based on integration, we focus primarily on the relationship with the more narrow approach of Bayesian quadrature, which employs Bayes rule to estimate the value of an integral. A lucid overview of this approach is discussed under the term Bayesian numerical analysis by Diaconis (1988), who traces it back to the late nineteenth century (Poincare´, 1896). The use of Gaussian processes in performing Bayesian quadrature is discussed in detail by O’Hagan (1991). Our approach is formulated similarly but differs in two main ways: (a) we use a conservative bound instead of an explicit prior, and (b) we have input noise induced by the random quantile spacings. ",
+        "bbox": [
+            84,
+            542,
+            477,
+            785
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Distribution-Free Uncertainty Quantification. Relevant background on distribution-free uncertainty quantification techniques is discussed in Section 2.1. A recent and comprehensive introduction to conformal prediction and related techniques may be found in (Angelopoulos & Bates, 2023). Some recent works, like ours, also make use of quantile functions (Snell et al., 2023; Farzaneh et al., 2024) but remain grounded in frequentist probability. Another class of related work seeks to endow conformal prediction with properties naturally enjoyed by Bayesian methods, including the ability to incorporate prior information (Hoff, 2023), produce predictive distributions (Vovk et al., 2017), or adapt to time-varying data distributions (Prinster et al., 2024). Stanton et al. (2023) show how to apply conformal prediction to Bayesian optimization, another setting where maintaining a posterior over functions is important. Separately, Bayesian approaches to predictive uncertainty are popular (Hobbhahn et al., 2022) but make extensive assumptions about the form of the underlying predictive model. To our knowledge, we are the first to apply statistical prediction analysis and Bayesian quadrature in order to analyze the performance of black-box predictive models in a distribution-free way. ",
+        "bbox": [
+            84,
+            800,
+            477,
+            905
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            496,
+            84,
+            888,
+            311
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "8. Conclusion ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            330,
+            617,
+            345
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Safely deploying black-box predictive models, such as those based on deep neural networks, requires developing methods that provide guarantees of their performance. Existing techniques for solving this problem are based on frequentist statistics, and are thus difficult to extend to incorporate knowledge about the situation in which models may be deployed. In this work we provided a Bayesian alternative to distribution-free uncertainty quantification, showing that two popular existing methods are special cases of this approach. Our results show that Bayesian probability can be used to extend uncertainty quantification techniques, making their underlying assumptions more explicit, allowing incorporation of additional knowledge, and providing a more intuitive foundation for constructing performance guarantees that avoid overly-optimistic guarantees that can be produced by existing methods. ",
+        "bbox": [
+            496,
+            356,
+            888,
+            599
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Impact Statement ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            618,
+            653,
+            635
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "This paper introduces a practical algorithm for computing a posterior distribution for the expected loss based on the observed losses from a set of calibration data. The intended purpose of this algorithm is for the posterior distribution to inform deployment decisions of black-box predictive systems (e.g. deep neural networks) in safety-critical applications. Our method makes use of certain assumptions, discussed in Section 6, which if violated will lead to guarantees that may no longer hold. In particular, it is important to ensure proper monitoring to detect distribution shift between calibration and deployment. ",
+        "bbox": [
+            496,
+            643,
+            887,
+            809
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Acknowledgements ",
+        "text_level": 1,
+        "bbox": [
+            496,
+            829,
+            665,
+            845
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "The authors would like to thank the anonymous reviewers for helpful comments and Hamed Hassani for helpful discussions about the posterior quantile distribution. We also would like to thank Drew Prinster for bringing several related works to our attention. This work was supported by grant N00014-23-1-2510 from the Office of Naval Research. ",
+        "bbox": [
+            496,
+            854,
+            887,
+            900
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            339,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "page_number",
+        "text": "9 ",
+        "bbox": [
+            480,
+            922,
+            491,
+            934
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            84,
+            84,
+            478,
+            130
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "References ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            148,
+            181,
+            165
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "list",
+        "sub_type": "ref_text",
+        "list_items": [
+            "Aitchison, J. and Dunsmore, I. R. Statistical Prediction Analysis. New York: Cambridge University Press, 1975. ",
+            "Angelopoulos, A. N. and Bates, S. Conformal prediction: A gentle introduction. Foundations and Trends in Machine Learning, 16(4):494–591, 2023. ",
+            "Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., and Schuster, T. Conformal risk control. In The Twelfth International Conference on Learning Representations, 2024. ",
+            "Barber, R. F., Candes, E. J., Ramdas, A., and Tibshirani,\\` R. J. The limits of distribution-free conditional predictive inference. Information and Inference: A Journal of the IMA, 10(2):455–482, June 2021. ",
+            "Bates, S., Angelopoulos, A., Lei, L., Malik, J., and Jordan, M. Distribution-free, risk-controlling prediction sets. Journal of the ACM, 68(6), 2021. ",
+            "Cockayne, J., Oates, C. J., Sullivan, T. J., and Girolami, M. Bayesian probabilistic numerical methods. SIAM Review, 61(3):756–789, 2019. ",
+            "Diaconis, P. Bayesian numerical analysis. In Berger, J. and Gupta, S. (eds.), Statistical Decision Theory and Related Topics IV, volume 1, pp. 163–175. Springer-Verlag, 1988. ",
+            "Farzaneh, A., Park, S., and Simeone, O. Quantile learnthen-test: Quantile-based risk control for hyperparameter optimization. IEEE Signal Processing Letters, 2024. ",
+            "Gibbs, I., Cherian, J. J., and Candes, E. J. Conformal Pre- \\` diction With Conditional Guarantees, September 2024. ",
+            "Guttman, I. Statistical Tolerance Regions: Classical and Bayesian. Griffin’s Statistical Monographs and Courses, No. 26. Griffin, 1970. ",
+            "Hennig, P., Osborne, M. A., and Kersting, H. P. Probabilistic Numerics: Computation as Machine Learning. Cambridge University Press, 2022. ",
+            "Hill, B. M. Posterior distribution of percentiles: Bayes’ theorem for sampling from a population. Journal of the American Statistical Association, 63(322):677–691, June 1968. ",
+            "Hill, B. M. de Finetti’s theorem, induction, and $A _ { n }$ or Bayesian nonparametric predictive inference (with discussion). Bayesian statistics, 3:211–241, 1988. "
+        ],
+        "bbox": [
+            86,
+            172,
+            475,
+            905
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Hobbhahn, M., Kristiadi, A., and Hennig, P. Fast predictive uncertainty for classification with Bayesian deep networks. In Proceedings of the Thirty-Eighth Conference on Uncertainty in Artificial Intelligence, 2022. ",
+        "bbox": [
+            498,
+            83,
+            887,
+            146
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Hoff, P. Bayes-optimal prediction with frequentist coverage control. Bernoulli, 29(2), May 2023. ",
+        "bbox": [
+            498,
+            154,
+            883,
+            185
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Karvonen, T. and Sarkk ¨ a, S. Classical quadrature rules via ¨ Gaussian processes. In 2017 IEEE 27th International Workshop on Machine Learning for Signal Processing (MLSP), 2017. ",
+        "bbox": [
+            500,
+            193,
+            885,
+            253
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Kot, M. A First Course in the Calculus of Variations. American Mathematical Society, 2014. ",
+        "bbox": [
+            498,
+            263,
+            885,
+            292
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Lei, J., G’Sell, M., Rinaldo, A., Tibshirani, R. J., and Wasserman, L. Distribution-free predictive inference for regression. Journal of the American Statistical Association, 113(523):1094–1111, July 2018. ",
+        "bbox": [
+            498,
+            301,
+            885,
+            362
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Lin, T.-Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ramanan, D., Dollar, P., and Zitnick, C. L. Microsoft ´ COCO: Common objects in context. In 13th European Conference on Computer Vision, pp. 740–755. Springer, 2014. ",
+        "bbox": [
+            498,
+            371,
+            885,
+            446
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Ng, K. W., Tian, G.-L., and Tang, M.-L. Dirichlet and Related Distributions: Theory, Methods and Applications. Wiley, 2011. ",
+        "bbox": [
+            498,
+            455,
+            885,
+            501
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "O’Hagan, A. Bayes–Hermite quadrature. Journal of Statistical Planning and Inference, 29(3):245–260, November 1991. ",
+        "bbox": [
+            498,
+            510,
+            885,
+            554
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Papadopoulos, H., Proedrou, K., Vovk, V., and Gammerman, A. Inductive confidence machines for regression. In Elomaa, T., Mannila, H., and Toivonen, H. (eds.), ECML 2002, volume 2430, pp. 345–356. Springer Berlin Heidelberg, 2002. ",
+        "bbox": [
+            498,
+            564,
+            885,
+            640
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Poincare, H. ´ Calcul des Probabilites´ . Georges Carre, 1896. ´ ",
+        "bbox": [
+            498,
+            648,
+            885,
+            664
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Prinster, D., Stanton, S., Liu, A., and Saria, S. Conformal validity guarantees exist for any data distribution (and how to find them). In Proceedings of the 41st International Conference on Machine Learning, 2024. ",
+        "bbox": [
+            498,
+            672,
+            885,
+            734
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Shafer, G. and Vovk, V. A tutorial on conformal prediction. Journal of Machine Learning Research, 9(12):371–421, 2008. ",
+        "bbox": [
+            498,
+            742,
+            885,
+            786
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Shao, J. Mathematical Statistics. Springer, 2003. ",
+        "bbox": [
+            498,
+            796,
+            823,
+            811
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Shorack, G. Probability for Statisticians. Springer-Verlag, 2000. ",
+        "bbox": [
+            498,
+            821,
+            885,
+            849
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "ref_text",
+        "text": "Shorack, G. R. and Wellner, J. A. Empirical Processes with Applications to Statistics. Society for Industrial and Applied Mathematics, 2009. ",
+        "bbox": [
+            498,
+            859,
+            885,
+            905
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            71
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "page_number",
+        "text": "10 ",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "list",
+        "sub_type": "ref_text",
+        "list_items": [
+            "Snell, J. C., Zollo, T. P., Deng, Z., Pitassi, T., and Zemel, R. Quantile risk control: A flexible framework for bounding the probability of high-loss predictions. In The Eleventh International Conference on Learning Representations, 2023. ",
+            "Stanton, S., Maddox, W., and Wilson, A. G. Bayesian Optimization with Conformal Prediction Sets. In Proceedings of The 26th International Conference on Artificial Intelligence and Statistics, pp. 959–986, April 2023. ",
+            "Tukey, J. W. Nonparametric estimation II. Statistically equivalent blocks and tolerance regions–the continuous case. The Annals of Mathematical Statistics, pp. 529–539, 1947. ",
+            "Tukey, J. W. Nonparametric estimation, III. Statistically equivalent blocks and multivariate tolerance regions–the discontinuous case. The Annals of Mathematical Statistics, pp. 30–39, 1948. ",
+            "Vovk, V., Gammerman, A., and Shafer, G. Algorithmic Learning in a Random World. Springer Science & Business Media, 2005. ",
+            "Vovk, V., Shen, J., Manokhin, V., and Xie, M. Nonparametric predictive distributions based on conformal prediction. In Proceedings of the Sixth Workshop on Conformal and Probabilistic Prediction and Applications, pp. 82–102. PMLR, May 2017. ",
+            "Wilks, S. S. Determination of sample sizes for setting tolerance limits. The Annals of Mathematical Statistics, 12(1):91–96, 1941. "
+        ],
+        "bbox": [
+            81,
+            80,
+            480,
+            569
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            71
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "page_number",
+        "text": "",
+        "bbox": [
+            478,
+            922,
+            493,
+            934
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "A. Theoretical Preliminaries ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            83,
+            328,
+            99
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "A.1. Review of Problem Setup ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            109,
+            299,
+            125
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "We first review some relevant aspects of our problem setup. ",
+        "bbox": [
+            84,
+            133,
+            478,
+            148
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Loss Function. We assume an upper bound on the losses: $\\ell _ { i } \\in ( - \\infty , B ] \\mathrm { f o r } i = 1 , \\ldots , n$ . We assume the same upper bound for $\\ell _ { \\mathrm { n e w } }$ . ",
+        "bbox": [
+            84,
+            165,
+            887,
+            196
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Bayesian Quadrature of Quantile Functions. Recall Bayes rule for quantile functions: ",
+        "bbox": [
+            84,
+            213,
+            679,
+            229
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "equation",
+        "text": "$$\np (K \\mid t _ {1: n}, \\ell_ {1: n}) \\propto \\pi (K) \\prod_ {i = 1} ^ {n} \\delta (\\ell_ {i} - K (t _ {i})), \\tag {35}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            334,
+            239,
+            885,
+            280
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "where δ is the Dirac delta function. The prior $\\pi ( K )$ is assumed to be sufficiently expressive to have nonzero measure for the set $\\kappa _ { n }$ of quantile functions such that $K ( t _ { i } ) = \\ell _ { i }$ for $i = 1 , \\ldots , n$ and $K \\in \\mathcal { K } _ { n }$ . This is necessary to prevent the posterior distribution in (35) from becoming degenerate. ",
+        "bbox": [
+            84,
+            292,
+            888,
+            339
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "A.2. Background ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            354,
+            209,
+            369
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "We begin by recalling some basic properties of distribution functions and quantile functions. ",
+        "bbox": [
+            84,
+            377,
+            692,
+            393
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Proposition A.1 (Properties of Distribution Functions (Shao, 2003, p. 4)). Let $F ( x ) = \\operatorname* { P r } ( X \\leq x )$ be a distribution function. Then $\\begin{array} { r } { F ( - \\infty ) = \\operatorname* { l i m } _ { x  - \\infty } F ( x ) = 0 , F ( \\infty ) = \\operatorname* { l i m } _ { x  \\infty } F ( x ) = 1 } \\end{array}$ , F is nondecreasing $( i . e . , F ( x ) \\leq F ( y ) \\ i f$ $x \\leq y ) ,$ , and F is right continuous $( i . e . , \\operatorname* { l i m } _ { y  x , y > x } F ( y ) = F ( x ) )$ . ",
+        "bbox": [
+            83,
+            398,
+            888,
+            445
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Let F be a distribution function and $K ( t ) \\equiv F ^ { - 1 } ( t ) = \\operatorname* { i n f } \\left\\{ x : F ( x ) \\geq t \\right\\}$ be the corresponding quantile function. ",
+        "bbox": [
+            84,
+            455,
+            836,
+            472
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Proposition A.2 (Quantile Functions are Nondecreasing). $H t \\leq u ,$ , then $K ( t ) \\leq K ( u )$ . ",
+        "bbox": [
+            84,
+            477,
+            663,
+            493
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Proof. Since $u \\geq t ,$ it follows that $\\{ x : F ( x ) \\geq u \\} \\subseteq \\{ x : F ( x ) \\geq t \\}$ . Taking the infimum of both sides yields ",
+        "bbox": [
+            84,
+            512,
+            815,
+            529
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\inf \\{x: F (x) \\geq u \\} \\geq \\inf \\{x: F (x) \\geq t \\} \\Rightarrow K (u) \\geq K (t). \\tag {36}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            285,
+            540,
+            885,
+            558
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "We also will make use of the probability integral transformation, which we state here for convenience. ",
+        "bbox": [
+            84,
+            604,
+            754,
+            619
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Proposition A.3 (Probability Integral Transformation (Shorack & Wellner, 2009, p. 5)). If X has distribution function F , then ",
+        "bbox": [
+            84,
+            626,
+            887,
+            654
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\operatorname * {P r} (F (X) \\leq t) \\leq t \\quad \\text {   for   all   } 0 \\leq t \\leq 1, \\tag {37}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            343,
+            657,
+            885,
+            674
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "with equality failing if and only if t is not in the closure of the range of F . Thus if F is continuous, then $T = F ( X )$ is Uniform(0, 1). ",
+        "bbox": [
+            84,
+            683,
+            887,
+            713
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "B. Proof of Results from the Main Paper ",
+        "text_level": 1,
+        "bbox": [
+            84,
+            732,
+            428,
+            750
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "B.1. Proof of Proposition 3.1 ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            758,
+            287,
+            773
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Recall that $L _ { \\mathrm { s c p } } ( \\theta , \\lambda )$ is the miscoverage loss: ",
+        "bbox": [
+            84,
+            782,
+            388,
+            797
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "equation",
+        "text": "$$\nL _ {\\mathrm{scp}} (\\theta , \\lambda) = \\operatorname * {P r} \\{s (z _ {\\mathrm{new}}) > \\lambda \\} \\tag {38}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            305,
+            809,
+            885,
+            827
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= 1 - \\operatorname * {P r} \\{s (z _ {\\text { new }}) \\leq \\lambda \\}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            377,
+            829,
+            537,
+            845
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= 1 - \\int \\mathbb {1} \\left\\{s \\left(z _ {\\text { new }}\\right) \\leq \\lambda \\right\\} f \\left(z _ {\\text { new }} \\mid \\theta\\right) d z _ {\\text { new }},\n$$",
+        "text_format": "latex",
+        "bbox": [
+            377,
+            848,
+            663,
+            878
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "where s is an arbitrary nonconformity function. ",
+        "bbox": [
+            84,
+            891,
+            398,
+            905
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            336,
+            56,
+            633,
+            71
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "page_number",
+        "text": "",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Proposition 3.1. Define $s _ { i } \\triangleq s ( z _ { i } ) f o r i = 1 , . . . , n$ and let $s _ { ( 1 ) } \\leq s _ { ( 2 ) } \\leq . . . \\leq s _ { ( n ) }$ be the corresponding order statistics. Let $\\lambda _ { \\mathrm { s c p } }$ be the following decision rule: ",
+        "bbox": [
+            84,
+            84,
+            887,
+            116
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\lambda_ {\\mathrm{scp}} = \\left\\{ \\begin{array}{l l} s _ {(\\lceil (n + 1) (1 - \\alpha) \\rceil)}, & \\text { if } \\lceil (n + 1) (1 - \\alpha) \\rceil \\leq n \\\\ \\infty , & \\text { otherwise. } \\end{array} \\right. \\tag {12}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            307,
+            128,
+            885,
+            170
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Then $\\lambda _ { \\mathrm { s c p } }$ is an α-acceptable decision rule for the miscoverage loss $L _ { \\mathrm { s c p } }$ defined in (11). ",
+        "bbox": [
+            84,
+            181,
+            666,
+            198
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Proof. By Lei et al. (2018, Section 2), ",
+        "bbox": [
+            84,
+            218,
+            339,
+            233
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\operatorname * {P r} (s _ {\\text { new }} \\leq \\hat {q} _ {1 - \\alpha}) \\geq 1 - \\alpha , \\tag {39}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            393,
+            236,
+            885,
+            252
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "where ",
+        "bbox": [
+            84,
+            261,
+            130,
+            275
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\hat {q} _ {1 - \\alpha} = \\left\\{ \\begin{array}{l l} s _ {(\\lceil (n + 1) (1 - \\alpha) \\rceil} & \\text { if } \\lceil (n + 1) (1 - \\alpha) \\rceil \\leq n \\\\ \\infty , & \\text { otherwise. } \\end{array} \\right. \\tag {40}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            308,
+            275,
+            885,
+            316
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "But $L _ { \\mathrm { s c p } } ( \\theta , \\lambda ) = 1 - \\operatorname* { P r } ( s _ { \\mathrm { n e w } } \\leq \\lambda \\mid \\theta )$ , so for $\\lambda = \\widehat { q } _ { 1 - \\alpha } , R ( \\theta , \\lambda _ { \\mathrm { s c p } } ) \\leq \\alpha$ . This statement not depend on $\\theta ,$ and so $\\bar { R } ( \\lambda _ { \\mathrm { s c p } } ) \\leq \\alpha .$ . ",
+        "bbox": [
+            84,
+            359,
+            885,
+            391
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "B.2. Proof of Proposition 3.2 ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            407,
+            287,
+            422
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Recall that the $L _ { \\mathrm { c r c } }$ is defined as: ",
+        "bbox": [
+            84,
+            431,
+            303,
+            445
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\nL _ {\\mathrm{crc}} (\\theta , \\lambda) = \\int \\ell (z _ {\\mathrm{new}}, \\lambda) f (z _ {\\mathrm{new}} \\mid \\theta) d z _ {\\mathrm{new}}, \\tag {41}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            341,
+            446,
+            885,
+            477
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "where $\\ell ( z _ { \\mathrm { n e w } } , \\lambda )$ is an individual loss function that is monotonically non-increasing in $\\lambda .$ ",
+        "bbox": [
+            84,
+            484,
+            665,
+            501
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Proposition 3.2. Let $\\lambda _ { \\mathrm { c r c } }$ be the following decision rule: ",
+        "bbox": [
+            84,
+            506,
+            462,
+            522
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\lambda_ {\\mathrm{crc}} = \\inf \\left\\{\\lambda : \\frac {1}{n + 1} \\left(\\sum_ {i = 1} ^ {n} \\ell (z _ {i}, \\lambda) + B\\right) \\leq \\alpha \\right\\}. \\tag {15}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            312,
+            534,
+            885,
+            575
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Then $\\lambda _ { \\mathrm { c r c } }$ is an α-acceptable decision rule for $L _ { \\mathrm { c r c } }$ defined in (14). ",
+        "bbox": [
+            84,
+            587,
+            526,
+            602
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Proof. Let $L _ { 1 } , \\ldots , L _ { n } , L _ { n + 1 }$ be an exchangeable collection of non-increasing random functions $L _ { i } : \\Lambda \\to ( - \\infty , B ]$ . By Angelopoulos et al. (2024, Theorem 1), ",
+        "bbox": [
+            84,
+            625,
+            887,
+            654
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\mathbb {E} [ L _ {n + 1} (\\hat {\\lambda}) ] \\leq \\alpha , \\tag {42}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            424,
+            655,
+            885,
+            672
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "where ",
+        "bbox": [
+            84,
+            683,
+            130,
+            696
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\hat {\\lambda} = \\inf \\left\\{\\lambda : \\frac {n}{n + 1} \\hat {R} _ {n} (\\lambda) + \\frac {B}{n + 1} \\leq \\alpha \\right\\} \\tag {43}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            341,
+            696,
+            885,
+            729
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "and $\\hat { R } _ { n } ( \\lambda ) = ( L _ { 1 } ( \\lambda ) + . . . + L _ { n } ( \\lambda ) ) / n$ . ",
+        "bbox": [
+            84,
+            738,
+            359,
+            756
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Interpreting these results using the notation from Section 3 of the main paper, we identify: ",
+        "bbox": [
+            84,
+            762,
+            676,
+            777
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "list",
+        "sub_type": "text",
+        "list_items": [
+            "• $L _ { i } ( \\lambda ) = \\ell ( z _ { i } , \\lambda )$ for i = 1, . . . , n and $L _ { n + 1 } ( \\lambda ) = \\ell ( z _ { \\mathrm { n e w } } , \\lambda )$ , ",
+            "• $\\lambda _ { \\mathrm { c r c } }$ is identical to $\\hat { \\lambda }$ from (43), and ",
+            "• (42) states that $R ( \\theta , \\lambda _ { \\mathrm { c r c } } ) \\leq \\alpha$ for any θ. "
+        ],
+        "bbox": [
+            101,
+            792,
+            524,
+            875
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "Therefore, $\\bar { R } ( \\lambda _ { \\mathrm { c r c } } ) = \\operatorname* { s u p } _ { \\theta } R ( \\theta , \\lambda _ { \\mathrm { c r c } } ) \\leq \\alpha$ . ",
+        "bbox": [
+            84,
+            888,
+            369,
+            906
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            336,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "page_number",
+        "text": "13 ",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "B.3. Proof of Theorem 4.1 ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            84,
+            269,
+            98
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "In order to prove Theorem 4.1, we will need to make use of two auxiliary propositions (Proposition B.1 and Proposition B.2). We state and prove these first, and then proceed to prove Theorem 4.1. ",
+        "bbox": [
+            84,
+            108,
+            888,
+            138
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "Proposition B.1. Consider the following variational maximization problem: ",
+        "bbox": [
+            84,
+            145,
+            591,
+            160
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\nI [ f ] = \\int_ {a} ^ {b} f (x) d x \\tag {44}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            419,
+            172,
+            885,
+            209
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "subject to $f ( a ) = f _ { a } , f ( b ) = f _ { b } ,$ , and $f _ { a } \\le f ( x ) \\le f _ { b } f o$ r all $x \\in [ a , b ]$ , where $f _ { a } \\leq f _ { b }$ . Then $I [ f ]$ is maximized by ",
+        "bbox": [
+            84,
+            220,
+            838,
+            238
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\nf ^ {*} (x) = \\left\\{ \\begin{array}{l l} f _ {a} & \\text { if   } x = a, \\\\ f _ {b} & \\text { otherwise }, \\end{array} \\right. \\tag {45}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            393,
+            251,
+            885,
+            292
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "and $I [ f ^ { * } ] = ( b - a ) f _ { b } .$ . ",
+        "bbox": [
+            84,
+            305,
+            241,
+            321
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "Proof. We apply Euler’s method (Kot, 2014, Section 2.2), which approximates the variational problem as an m-dimensional problem and takes the limit as $m  \\infty$ . Let the interval $[ a , b ]$ be divided into $m { + 1 }$ subintervals of equal width $\\Delta x = { \\frac { b - a } { m + 1 } }$ The objective functional can then be approximated as ",
+        "bbox": [
+            84,
+            345,
+            888,
+            402
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\nI (f _ {1}, \\dots , f _ {m}) \\equiv \\sum_ {j = 0} ^ {m} f _ {j} \\Delta x, \\tag {46}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            390,
+            415,
+            885,
+            455
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "where $f _ { 0 } = f _ { a }$ and $f _ { m + 1 } = f _ { b }$ due to the boundary conditions. In order to handle the $f _ { a } \\leq f ( x ) \\leq f _ { b }$ constraint, we first impose $f ( x ) \\leq f _ { b }$ and check if the solution also satisfies $f ( x ) \\geq f _ { a }$ . To that end, we substitute $f _ { j } = f _ { b } - \\xi _ { j } ^ { 2 }$ : ",
+        "bbox": [
+            84,
+            470,
+            887,
+            503
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\nI (\\xi_ {1}, \\dots , \\xi_ {m}) = \\sum_ {j = 0} ^ {m} (f _ {b} - \\xi_ {j} ^ {2}) \\Delta x. \\tag {47}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            369,
+            517,
+            885,
+            558
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "We then take partial derivatives with respect to $\\xi _ { k } \\mathrm { : }$ ",
+        "bbox": [
+            84,
+            571,
+            418,
+            587
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\frac {\\partial I}{\\partial \\xi_ {k}} = - 2 \\xi_ {k} \\Delta x \\Rightarrow \\frac {1}{\\Delta x} \\frac {\\partial I}{\\partial \\xi_ {k}} = - 2 \\xi_ {k}. \\tag {48}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            357,
+            599,
+            885,
+            631
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "Taking the limit as $m  \\infty$ and $\\Delta x  0$ , the variational derivative becomes: ",
+        "bbox": [
+            84,
+            643,
+            594,
+            659
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\frac {\\delta I}{\\delta \\xi} = - 2 \\xi . \\tag {49}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            444,
+            672,
+            885,
+            704
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "Setting $\\frac { \\delta I } { \\delta \\xi } = 0$ yields $\\xi ( x ) = 0$ , which recovers $f ( x ) = f _ { b }$ , except at $x = a$ , where $f ( a ) = f _ { a }$ by the boundary conditions. This recovers $f ^ { * } ( x )$ from (45), which indeed satisfies $f ( x ) \\geq f _ { a }$ . For $f ^ { * }$ , it is evident that the value of the functional is $I [ f ^ { * } ] = ( b - a ) f _ { b }$ . □ ",
+        "bbox": [
+            84,
+            718,
+            887,
+            779
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "Proposition B.2. Let $\\kappa _ { n }$ be the set of quantile functions for which $K ( t _ { i } ) = \\ell _ { i } f o r i = 1 , \\ldots , n .$ . Then ",
+        "bbox": [
+            84,
+            801,
+            754,
+            818
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\sup _ {K \\in \\mathcal {K} _ {n}} J [ K ] = \\sum_ {i = 1} ^ {n + 1} (t _ {(i)} - t _ {(i - 1)}) \\ell_ {(i)}, \\tag {50}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            362,
+            832,
+            885,
+            872
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "where $\\begin{array} { r } { t _ { ( 0 ) } = 0 , t _ { ( n + 1 ) } = 1 , \\ell _ { ( n + 1 ) } = B , a n d J [ K ] \\triangleq \\int _ { 0 } ^ { 1 } K ( t ) d t . } \\end{array}$ ",
+        "bbox": [
+            84,
+            887,
+            519,
+            907
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "page_number",
+        "text": "14 ",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "text",
+        "text": "Proof. By Proposition A.2, quantile functions preserve orderings and therefore $K ( t _ { ( i ) } ) = \\ell _ { ( i ) }$ . We divide $J [ K ]$ into intervals with endpoints $( 0 , t _ { ( 1 ) } ) , ( t _ { ( 1 ) } , t _ { ( 2 ) } ) , \\ldots , ( t _ { ( n ) } , 1 )$ : ",
+        "bbox": [
+            84,
+            84,
+            887,
+            118
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\sup _ {K \\in \\mathcal {K} _ {n}} J [ K ] = \\sup _ {K \\in \\mathcal {K} _ {n}} \\int_ {0} ^ {1} K (t) d t \\tag {51}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            349,
+            123,
+            885,
+            160
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= \\sup _ {K \\in \\mathcal {K} _ {n}} \\sum_ {i = 1} ^ {n + 1} \\int_ {t _ {(i - 1)}} ^ {t _ {(i)}} K (t) d t \\tag {52}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            433,
+            162,
+            885,
+            203
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\leq \\sum_ {i = 1} ^ {n + 1} \\sup _ {K \\in \\mathcal {K} _ {n}} \\int_ {t _ {(i - 1)}} ^ {t _ {(i)}} K (t) d t \\tag {53}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            433,
+            205,
+            885,
+            247
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "By Proposition $\\mathrm { A . 2 } , K ( t _ { ( i - 1 ) } ) \\le K ( t ) \\le K ( t _ { ( i ) } )$ for any $t \\in [ t _ { ( i - 1 ) } , t _ { ( i ) } ]$ . We view each term as a variational subproblem where Ji[Ki] ≜ $J _ { i } [ K _ { i } ] \\triangleq \\int _ { t _ { ( i - 1 ) } } ^ { t _ { ( i ) } } K _ { i } ( t )$ dt with boundary conditions $K _ { i } ( t _ { ( i - 1 ) } ) = \\ell _ { ( i - 1 ) }$ and $K _ { i } ( t _ { ( i ) } ) = \\ell _ { ( i ) }$ . We therefore appeal to Proposition B.1 to conclude that ",
+        "bbox": [
+            84,
+            253,
+            887,
+            316
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\nK _ {i} ^ {*} (t) = \\left\\{ \\begin{array}{l l} \\ell_ {(i - 1)} & \\text { if } t = t _ {(i - 1)}, \\\\ \\ell_ {(i)} & \\text { otherwise }, \\end{array} \\right. \\tag {54}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            374,
+            318,
+            885,
+            358
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "and $J [ K _ { i } ^ { * } ] = ( t _ { ( i ) } - t _ { ( i - 1 ) } ) \\ell _ { ( i ) }$ . We therefore have ",
+        "bbox": [
+            84,
+            359,
+            426,
+            378
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\sup _ {K \\in \\mathcal {K} _ {n}} J [ K ] \\leq \\sum_ {i = 1} ^ {n + 1} (t _ {(i)} - t _ {(i - 1)}) \\ell_ {(i)}. \\tag {55}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            362,
+            385,
+            885,
+            426
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "By composing $K _ { i } ^ { * }$ from each subinterval, it is straightforward to see that the bound is tight for ",
+        "bbox": [
+            84,
+            433,
+            705,
+            449
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\nK _ {t _ {1: n}, \\ell_ {1: n}} ^ {*} (t) = \\left\\{ \\begin{array}{l l} \\ell_ {(1)} & \\text { if } t \\leq t _ {(1)} \\\\ \\ell_ {(2)} & \\text { if } t _ {(1)} <   t \\leq t _ {(2)} \\\\ \\dots \\\\ \\ell_ {(n)} & \\text { if } t _ {(n - 1)} <   t \\leq t _ {(n)} \\\\ B & \\text { if } t > t _ {(n)}. \\end{array} \\right. \\tag {56}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            334,
+            455,
+            885,
+            549
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "K∗t1:n,ℓ1:n $K _ { t _ { 1 : n } , \\ell _ { 1 : n } } ^ { * }$ is therefore the “worst-case” quantile function that is consistent with the observations, and $J [ K _ { t _ { 1 : n } , \\ell _ { 1 : n } } ^ { * } ] =$ $\\begin{array} { r l } { \\sum _ { i = 1 } ^ { n + 1 } ( t _ { ( i ) } - t _ { ( i - 1 ) } ) \\ell _ { ( i ) } } & { { } } \\end{array}$ . □ ",
+        "bbox": [
+            84,
+            555,
+            885,
+            592
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "We are now ready to prove Theorem 4.1. ",
+        "bbox": [
+            84,
+            606,
+            354,
+            619
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "Theorem 4.1. Let $t _ { ( 0 ) } = 0 , t _ { ( n + 1 ) } = 1$ , and $\\ell _ { ( n + 1 ) } = B$ . Then ",
+        "bbox": [
+            84,
+            625,
+            503,
+            640
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\sup _ {\\pi} E (L \\mid t _ {1: n}, \\ell_ {1: n}) \\leq \\sum_ {i = 1} ^ {n + 1} u _ {i} \\ell_ {(i)}, \\tag {26}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            367,
+            648,
+            885,
+            689
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "where $u _ { i } = t _ { ( i ) } - t _ { ( i - 1 ) }$ . ",
+        "bbox": [
+            84,
+            696,
+            253,
+            712
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "Proof. Let $\\textstyle J [ K ] = \\int _ { 0 } ^ { 1 } K ( t ) d t$ . The conditional expected loss can be expressed as: ",
+        "bbox": [
+            84,
+            728,
+            633,
+            747
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\nE (L \\mid t _ {1: n}, \\ell_ {1: n}) = \\int J [ K ] p (K \\mid t _ {1: n}, \\ell_ {1: n}) d K \\tag {57}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            323,
+            753,
+            885,
+            785
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\leq \\sup _ {K \\in \\mathcal {K} _ {n}} J [ K ], \\tag {58}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            437,
+            787,
+            885,
+            813
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "where $\\kappa _ { n }$ is the set of quantile functions for which $K ( t _ { i } ) = \\ell _ { i } { \\mathrm { f o r } } i = 1 , \\ldots , n$ . By Proposition B.2, it follows that ",
+        "bbox": [
+            84,
+            820,
+            841,
+            835
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "equation",
+        "text": "$$\nE (L \\mid t _ {1: n}, \\ell_ {1: n}) \\leq \\sum_ {i = 1} ^ {n + 1} (t _ {(i)} - t _ {(i - 1)}) \\ell_ {(i)} = \\sum_ {i = 1} ^ {n + 1} u _ {i} \\ell_ {(i)} \\tag {59}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            303,
+            843,
+            885,
+            883
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "image",
+        "img_path": "images/8ae9b75df7c0097cc87d717eb20441ce90cfd846c386396bdb7ecd51254c8554.jpg",
+        "image_caption": [],
+        "image_footnote": [],
+        "content": "",
+        "bbox": [
+            867,
+            891,
+            885,
+            902
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            336,
+            56,
+            633,
+            71
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "page_number",
+        "text": "15 ",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 14
+    },
+    {
+        "type": "text",
+        "text": "B.4. Proof of Lemma 4.2 ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            85,
+            261,
+            99
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Lemma 4.2 (Distribution of Quantile Spacings (Aitchison & Dunsmore, 1975, p. 140)). Suppose that $\\ell _ { 1 } , \\ldots , \\ell _ { n }$ are drawn i.i.d. with continuous5 distribution function F . Let $t _ { i } = F ( \\ell _ { i } )$ and $u _ { i } = t _ { ( i ) } - t _ { ( i - 1 ) }$ , where by convention $t _ { ( 0 ) } = 0$ and $t _ { ( n + 1 ) } = 1$ . Then $( u _ { 1 } , u _ { 2 } , \\ldots , u _ { n + 1 } ) \\cong \\operatorname { D i r } ( 1 , \\ldots , 1 )$ . ",
+        "bbox": [
+            84,
+            108,
+            888,
+            156
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Proof. By the probability integral transformation (Proposition A.3), $T _ { i }$ is Uniform $( 0 , 1 )$ for $i = 1 , \\ldots , n$ . Since the transformation from $( t _ { 1 } , \\ldots , t _ { n } ) \\to ( t _ { ( 1 ) } , \\ldots , t _ { ( n ) } )$ is a sorting operation where n! permutations map to the same vector of order statistics, the probability density for $t _ { ( 1 ) } , \\ldots , t _ { ( n ) }$ is therefore ",
+        "bbox": [
+            84,
+            169,
+            887,
+            217
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\nf _ {t _ {(1: n)}} (t _ {(1)}, \\dots , t _ {(n)}) = n!, \\quad 0 \\leq t _ {(1)} \\leq t _ {(2)} \\leq \\dots \\leq t _ {(n)} \\leq 1. \\tag {60}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            264,
+            227,
+            885,
+            247
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "If $\\begin{array} { r } { u _ { 1 : n } = G \\big ( t _ { ( 1 : n ) } \\big ) } \\end{array}$ where G is differentiable and invertible, then by change of variables the density for $u _ { 1 : n }$ can be expressed as ",
+        "bbox": [
+            84,
+            255,
+            887,
+            282
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\nf _ {u _ {1: n}} (u _ {1: n}) = f _ {t _ {(1: n)}} (G ^ {- 1} (u _ {1: n})) \\left| \\det \\left(\\frac {\\partial}{\\partial u _ {1 : n}} G ^ {- 1} (u _ {1: n})\\right) \\right|. \\tag {61}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            279,
+            282,
+            885,
+            316
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Observe that the inverse transformation $t _ { ( 1 : n ) } = G ^ { - 1 } ( u _ { 1 : n } )$ can be expressed as ",
+        "bbox": [
+            84,
+            321,
+            612,
+            338
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\left[ \\begin{array}{c} t _ {(1)} \\\\ t _ {(2)} \\\\ t _ {(3)} \\\\ \\vdots \\\\ t _ {(n - 1)} \\\\ t _ {(n)} \\end{array} \\right] = \\left[ \\begin{array}{c c c c c c} 1 & 0 & 0 & \\dots & 0 & 0 \\\\ 1 & 1 & 0 & \\dots & 0 & 0 \\\\ 1 & 1 & 1 & \\dots & 0 & 0 \\\\ \\vdots & \\vdots & \\vdots & \\ddots & \\vdots & \\vdots \\\\ 1 & 1 & 1 & \\dots & 1 & 0 \\\\ 1 & 1 & 1 & \\dots & 1 & 1 \\end{array} \\right] \\left[ \\begin{array}{c} u _ {1} \\\\ u _ {2} \\\\ u _ {3} \\\\ \\vdots \\\\ u _ {n - 1} \\\\ u _ {n} \\end{array} \\right]. \\tag {62}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            328,
+            348,
+            885,
+            452
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Hence the absolute Jacobian of inverse transformation $t _ { ( 1 : n ) } = G ^ { - 1 } ( u _ { 1 : n } )$ is 1. The density of $u _ { 1 : n }$ is therefore ",
+        "bbox": [
+            84,
+            462,
+            816,
+            479
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\nf _ {u _ {1: n}} (u _ {1: n}) = f _ {t _ {(1: n)}} (G ^ {- 1} (u _ {1: n})) = n!, \\quad \\text { where } u _ {i} \\geq 0 \\text { for } i = 1, \\dots , n \\text { and } \\sum_ {i = 1} ^ {n} u _ {i} \\leq 1. \\tag {63}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            186,
+            491,
+            885,
+            530
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Recall that the Dirichlet density with parameter $\\alpha _ { 1 } , \\ldots , \\alpha _ { n + 1 }$ is: ",
+        "bbox": [
+            84,
+            540,
+            514,
+            555
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\operatorname{Dir} (u _ {1: n + 1} \\mid \\alpha_ {1: n + 1}) = \\frac {\\Gamma (\\sum_ {i = 1} ^ {n + 1} \\alpha_ {i})}{\\Gamma (\\alpha_ {1}) \\dots \\Gamma (\\alpha_ {n + 1})} \\prod_ {i = 1} ^ {n + 1} u _ {i} ^ {\\alpha_ {i} - 1}, \\quad \\text { where } u _ {i} \\geq 0 \\text { and } \\sum_ {i = 1} ^ {n + 1} u _ {i} = 1. \\tag {64}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            187,
+            566,
+            885,
+            608
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "In particular, if $\\alpha _ { 1 } = \\alpha _ { 2 } = . . . = \\alpha _ { n + 1 } = 1$ , ",
+        "bbox": [
+            84,
+            618,
+            383,
+            633
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\operatorname{Dir} (u _ {1: n + 1} \\mid 1, \\dots , 1) = \\Gamma (n + 1) = n!, \\tag {65}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            346,
+            643,
+            885,
+            662
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "which is identical to (63) with $u _ { n + 1 } = 1 - u _ { 1 } - . . . - u _ { n }$ . Therefore, $( u _ { 1 } , u _ { 2 } , \\ldots , u _ { n + 1 } ) \\cong \\operatorname { D i r } ( 1 , \\ldots , 1 )$ . ",
+        "bbox": [
+            84,
+            672,
+            787,
+            689
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "B.5. Proof of Theorem 4.3 ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            727,
+            269,
+            741
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Theorem 4.3. Define $\\ell _ { ( i ) }$ to be the order statistics of $\\cdot \\ell _ { 1 } , \\ldots , \\ell _ { n } f o r i = 1 , \\ldots , n a n d \\ell _ { ( n + 1 ) } \\triangleq B .$ . Let $L ^ { + }$ be the random variable defined as follows: ",
+        "bbox": [
+            84,
+            750,
+            887,
+            780
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\nU _ {1}, \\dots , U _ {n + 1} \\sim \\mathrm{Dir} (1, \\dots , 1), L ^ {+} = \\sum_ {i = 1} ^ {n + 1} U _ {i} \\ell_ {(i)}. \\tag {27}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            318,
+            780,
+            885,
+            821
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Then for any $b \\in ( - \\infty , B ]$ , ",
+        "bbox": [
+            84,
+            825,
+            267,
+            842
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\inf _ {\\pi} \\operatorname * {P r} (L \\leq b \\mid \\ell_ {1: n}) \\geq \\operatorname * {P r} (L ^ {+} \\leq b). \\tag {28}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            362,
+            840,
+            885,
+            862
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            336,
+            56,
+            633,
+            71
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "page_footnote",
+        "text": "5The correspondence to a Dirichlet distribution holds exactly for continuous distributions. Weighted sums of Dirichlet random variates stochastically dominate weighted sums of discrete quantile spacings, and thus due to space constraints we only consider continuous distributions here. ",
+        "bbox": [
+            84,
+            864,
+            887,
+            905
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "page_number",
+        "text": "16 ",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 15
+    },
+    {
+        "type": "text",
+        "text": "Proof. ",
+        "bbox": [
+            86,
+            85,
+            130,
+            99
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\inf _ {\\pi} \\operatorname * {P r} (L \\leq b \\mid \\ell_ {1: n}) = \\inf _ {\\pi} \\int \\mathbb {1} \\{J [ K ] \\leq b \\} p (K \\mid \\ell_ {1: n}) d K \\tag {66}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            187,
+            111,
+            885,
+            142
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= \\inf _ {\\pi} \\int \\mathbb {1} \\{J [ K ] \\leq b \\} \\left(\\int p (K \\mid t _ {1: n}, \\ell_ {1: n}) p \\left(t _ {1: n} \\mid \\ell_ {1: n}\\right) d t _ {1: n}\\right) d K \\tag {67}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            143,
+            885,
+            176
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= \\inf _ {\\pi} \\int \\left(\\int \\mathbb {1} \\{J [ K ] \\leq b \\} p (K \\mid t _ {1: n}, \\ell_ {1: n}) d K\\right) p \\left(t _ {1: n} \\mid \\ell_ {1: n}\\right) d t _ {1: n} \\tag {68}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            179,
+            885,
+            212
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\geq \\int \\left(\\inf _ {\\pi} \\int \\mathbb {1} \\{J [ K ] \\leq b \\} p (K \\mid t _ {1: n}, \\ell_ {1: n}) d K\\right) p \\left(t _ {1: n} \\mid \\ell_ {1: n}\\right) d t _ {1: n} \\tag {69}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            214,
+            885,
+            247
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\geq \\int \\left(\\inf _ {K \\in \\mathcal {K} _ {n}} \\mathbb {1} \\{J [ K ] \\leq b \\}\\right) p \\left(t _ {1: n} \\mid \\ell_ {1: n}\\right) d t _ {1: n} \\tag {70}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            250,
+            885,
+            282
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n\\geq \\int \\mathbb {1} \\left\\{J \\left[ K _ {t _ {1: n}, \\ell_ {1: n}} ^ {*} \\right] \\leq b \\right\\} p \\left(t _ {1: n} \\mid \\ell_ {1: n}\\right) d t _ {1: n} \\tag {71}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            285,
+            885,
+            316
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= \\int \\mathbb {1} \\left\\{\\sum_ {i = 1} ^ {n + 1} (t _ {(i)} - t _ {(i - 1)}) \\ell_ {(i)} \\leq b \\right\\} p (t _ {1: n} \\mid \\ell_ {1: n}) d t _ {1: n} \\tag {72}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            318,
+            885,
+            359
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= \\int \\mathbb {1} \\left\\{\\sum_ {i = 1} ^ {n + 1} u _ {i} \\ell_ {(i)} \\leq b \\right\\} p (u _ {1: n + 1} \\mid \\ell_ {1: n}) d u _ {1: n + 1} \\tag {73}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            362,
+            885,
+            402
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\n= \\operatorname * {P r} (L ^ {+} \\leq b) \\tag {74}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            326,
+            405,
+            885,
+            422
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "text",
+        "text": "Note that here the quantile distribution $p ( t _ { 1 : n } ~ | ~ \\ell _ { 1 : n } )$ takes into account the ordering of the losses but not the values themselves. This is consistent with the implicit assumption, made in the frequentist treatment of conformal prediction, that a new observation is equally likely to fall into each of the intervals formed by the loss values and the endpoints. The results for characterizing this distribution can be traced back to Tukey (1947), by way of Guttman (1970) and Aitchison & Dunsmore (1975), and is also known as $A _ { n }$ in the literature (Hill, 1968; 1988). These results allow us to make minimal assumptions about the form of the CDF. ",
+        "bbox": [
+            84,
+            465,
+            887,
+            555
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "text",
+        "text": "B.6. Proof of Corollary 4.4 ",
+        "text_level": 1,
+        "bbox": [
+            86,
+            571,
+            274,
+            587
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "text",
+        "text": "Corollary 4.4. For any desired confidence level $\\beta \\in ( 0 , 1 )$ , define ",
+        "bbox": [
+            84,
+            595,
+            522,
+            612
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "equation",
+        "text": "$$\nb _ {\\beta} ^ {*} = \\inf _ {b} \\{b: \\operatorname * {P r} (L ^ {+} \\leq b \\mid \\ell_ {1: n}) \\geq \\beta \\}. \\tag {29}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            356,
+            623,
+            885,
+            646
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "text",
+        "text": "Then in $\\mathrm { f } _ { \\pi } \\operatorname* { P r } ( L \\leq b \\mid \\ell _ { 1 : n } ) \\geq \\beta f o r a n y b \\geq b _ { \\beta } ^ { * } .$ . ",
+        "bbox": [
+            84,
+            656,
+            403,
+            672
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "text",
+        "text": "Proof. For any $b \\geq b _ { \\beta } ^ { * } , \\operatorname* { P r } ( L ^ { + } \\leq b \\mid \\ell _ { 1 : n } ) \\geq \\beta$ . Substitution into (28) provides the desired result. ",
+        "bbox": [
+            84,
+            689,
+            725,
+            705
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "header",
+        "text": "Conformal Prediction as Bayesian Quadrature ",
+        "bbox": [
+            338,
+            56,
+            633,
+            70
+        ],
+        "page_idx": 16
+    },
+    {
+        "type": "page_number",
+        "text": "17 ",
+        "bbox": [
+            477,
+            922,
+            495,
+            934
+        ],
+        "page_idx": 16
+    }
+]
